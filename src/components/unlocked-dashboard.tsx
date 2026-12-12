@@ -64,6 +64,8 @@ type TechnologyItemId =
   | "htmx"
   | "alpineJs"
   | "sqliteWal"
+  | "upcloudPostgres"
+  | "upcloudVps"
   | "hetzner"
   | "caddy"
   | "systemd"
@@ -711,7 +713,9 @@ function TechView({ copy }: { copy: DashboardCopy }) {
     { id: "go", category: "backendDb", icon: "Code2" },
     { id: "chi", category: "backendDb", icon: "Layout" },
     { id: "sqliteWal", category: "backendDb", icon: "HardDrive" },
+    { id: "upcloudPostgres", category: "backendDb", icon: "Database" },
     { id: "hetzner", category: "infrastructure", icon: "Cloud" },
+    { id: "upcloudVps", category: "infrastructure", icon: "Cloud" },
     { id: "caddy", category: "infrastructure", icon: "Shield" },
     { id: "systemd", category: "infrastructure", icon: "Cpu" },
     { id: "letsEncrypt", category: "infrastructure", icon: "Shield" },

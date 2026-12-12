@@ -104,6 +104,8 @@ var strokeIcons = map[string]string{
 	"alpineJs":    `<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>`,
 	"sqliteWal":   `<path d="M4 5h16v14H4z"/><path d="M4 9h16M8 5v14M12 5v14"/>`,
 	"hetzner":     `<path d="M4 4h16v16H4z"/><path d="M8 8h8v8H8z"/>`,
+	"upcloudPostgres": `<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>`,
+	"upcloudVps":  `<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>`,
 	"caddy":       `<path d="M12 3 4 8v8l8 5 8-5V8z"/><path d="m8 12 3 3 5-6"/>`,
 	"systemd":     `<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>`,
 	"letsEncrypt": `<path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7z"/><path d="M9 12h6M12 9v6"/>`,

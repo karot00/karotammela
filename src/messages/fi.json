@@ -143,6 +143,8 @@
       "htmx": { "name": "HTMX", "description": "HTML-pohjaiset käyttöliittymäinteraktiot ilman raskasta frontend-ajonaikaista ympäristöä." },
       "alpineJs": { "name": "Alpine.js", "description": "Kevyt JavaScript-kirjasto selaimen vuorovaikutukseen suoraan HTML:ssä." },
       "sqliteWal": { "name": "SQLite + WAL", "description": "Tuotantotietokanta migraatioilla, varmuuskopioilla ja palautusharjoituksilla." },
+      "upcloudPostgres": { "name": "UpCloud Managed PostgreSQL", "description": "Hallinnoitu PostgreSQL-tietokanta Helsingissä palveluntarjoajan varmuuskopioineen." },
+      "upcloudVps": { "name": "UpCloud VPS", "description": "Docker-palvelin Helsingissä useammalle sovellukselle." },
       "hetzner": { "name": "Hetzner VPS", "description": "Itse ylläpidetty CX23-palvelin Helsingissä." },
       "caddy": { "name": "Caddy", "description": "Reverse proxy automaattisella HTTPS:llä." },
       "systemd": { "name": "systemd", "description": "Palveluiden valvonta ja hallitut uudelleenkäynnistykset." },

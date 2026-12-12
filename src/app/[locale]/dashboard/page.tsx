@@ -275,6 +275,8 @@ export default async function DashboardPage({
           htmx: { name: t("techItems.htmx.name"), description: t("techItems.htmx.description") },
           alpineJs: { name: t("techItems.alpineJs.name"), description: t("techItems.alpineJs.description") },
           sqliteWal: { name: t("techItems.sqliteWal.name"), description: t("techItems.sqliteWal.description") },
+          upcloudPostgres: { name: t("techItems.upcloudPostgres.name"), description: t("techItems.upcloudPostgres.description") },
+          upcloudVps: { name: t("techItems.upcloudVps.name"), description: t("techItems.upcloudVps.description") },
           hetzner: { name: t("techItems.hetzner.name"), description: t("techItems.hetzner.description") },
           caddy: { name: t("techItems.caddy.name"), description: t("techItems.caddy.description") },
           systemd: { name: t("techItems.systemd.name"), description: t("techItems.systemd.description") },
