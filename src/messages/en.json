@@ -141,6 +141,7 @@
       "go": { "name": "Go", "description": "Compiled language used for the self-hosted application." },
       "chi": { "name": "chi", "description": "Small, composable HTTP router for Go." },
       "htmx": { "name": "HTMX", "description": "HTML-driven interactions without a heavy frontend runtime." },
+      "alpineJs": { "name": "Alpine.js", "description": "Lightweight JavaScript library for browser interactions written straight in HTML." },
       "sqliteWal": { "name": "SQLite + WAL", "description": "Local production database with migrations, backups and restore drills." },
       "hetzner": { "name": "Hetzner VPS", "description": "Self-hosted CX23 server in Helsinki." },
       "caddy": { "name": "Caddy", "description": "Reverse proxy with automatic HTTPS." },

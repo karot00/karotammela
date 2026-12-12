@@ -1,6 +1,25 @@
 {
   "releases": [
     {
+      "version": "v2.4",
+      "date": "2026-12-12",
+      "title": "Go + HTMX as the primary stack",
+      "changes": [
+        {
+          "type": "changed",
+          "text": "In the technology section, Go + HTMX is now the primary stack and Next.js the secondary one. The shared tools and Tailwind CSS sit in the primary stack, and HTMX moved to the frontend category."
+        },
+        {
+          "type": "added",
+          "text": "Added Alpine.js to the technologies."
+        },
+        {
+          "type": "fixed",
+          "text": "Empty technology categories are no longer shown."
+        }
+      ]
+    },
+    {
       "version": "v2.3",
       "date": "2026-12-12",
       "title": "Dashboard open to everyone",

@@ -1,6 +1,25 @@
 {
   "releases": [
     {
+      "version": "v2.4",
+      "date": "2026-12-12",
+      "title": "Go + HTMX pääasialliseksi stackiksi",
+      "changes": [
+        {
+          "type": "changed",
+          "text": "Teknologiat-osiossa Go + HTMX on nyt pääasiallinen stack ja Next.js toissijainen. Yhteiset työkalut ja Tailwind CSS ovat pääasiallisessa stackissa, ja HTMX on siirretty frontend-luokkaan."
+        },
+        {
+          "type": "added",
+          "text": "Teknologioihin lisätty Alpine.js."
+        },
+        {
+          "type": "fixed",
+          "text": "Tyhjiä teknologialuokkia ei enää näytetä."
+        }
+      ]
+    },
+    {
       "version": "v2.3",
       "date": "2026-12-12",
       "title": "Dashboard avoimeksi kaikille",

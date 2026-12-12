@@ -15,6 +15,7 @@ import {
   Layout,
   Mail,
   Menu,
+  Mountain,
   Palette,
   Shield,
 } from "lucide-react";
@@ -61,6 +62,7 @@ type TechnologyItemId =
   | "go"
   | "chi"
   | "htmx"
+  | "alpineJs"
   | "sqliteWal"
   | "hetzner"
   | "caddy"
@@ -665,7 +667,8 @@ function TechView({ copy }: { copy: DashboardCopy }) {
     | "GitFork"
     | "Mail"
     | "Code2"
-    | "Cpu";
+    | "Cpu"
+    | "Mountain";
 
   type Technology = {
     name: string;
@@ -685,6 +688,7 @@ function TechView({ copy }: { copy: DashboardCopy }) {
     Mail,
     Code2,
     Cpu,
+    Mountain,
   };
 
   const categoryOrder: TechnologyCategoryId[] = [
@@ -694,18 +698,27 @@ function TechView({ copy }: { copy: DashboardCopy }) {
     "tools",
   ];
 
+  // Go + HTMX is the primary stack, Next.js the secondary one. The shared
+  // tools sit in the primary stack.
   const technologyConfig: Array<{
     id: TechnologyItemId;
     category: TechnologyCategoryId;
     icon: TechnologyIconName;
   }> = [
-    { id: "nextjs", category: "frontend", icon: "Layout" },
+    { id: "htmx", category: "frontend", icon: "Code2" },
+    { id: "alpineJs", category: "frontend", icon: "Mountain" },
     { id: "tailwindCss", category: "frontend", icon: "Palette" },
-    { id: "postgresql", category: "backendDb", icon: "Database" },
-    { id: "sqlite", category: "backendDb", icon: "HardDrive" },
-    { id: "vercel", category: "infrastructure", icon: "Cloud" },
+    { id: "go", category: "backendDb", icon: "Code2" },
+    { id: "chi", category: "backendDb", icon: "Layout" },
+    { id: "sqliteWal", category: "backendDb", icon: "HardDrive" },
+    { id: "hetzner", category: "infrastructure", icon: "Cloud" },
+    { id: "caddy", category: "infrastructure", icon: "Shield" },
+    { id: "systemd", category: "infrastructure", icon: "Cpu" },
+    { id: "letsEncrypt", category: "infrastructure", icon: "Shield" },
     { id: "cloudflare", category: "infrastructure", icon: "Shield" },
     { id: "github", category: "infrastructure", icon: "GitFork" },
+    { id: "githubActions", category: "tools", icon: "GitFork" },
+    { id: "r2Rclone", category: "tools", icon: "HardDrive" },
     { id: "resend", category: "tools", icon: "Mail" },
     { id: "vsCode", category: "tools", icon: "Code2" },
     { id: "kiloCode", category: "tools", icon: "Cpu" },
@@ -716,16 +729,10 @@ function TechView({ copy }: { copy: DashboardCopy }) {
     category: TechnologyCategoryId;
     icon: TechnologyIconName;
   }> = [
-    { id: "go", category: "backendDb", icon: "Code2" },
-    { id: "chi", category: "backendDb", icon: "Layout" },
-    { id: "htmx", category: "backendDb", icon: "Code2" },
-    { id: "sqliteWal", category: "backendDb", icon: "HardDrive" },
-    { id: "hetzner", category: "infrastructure", icon: "Cloud" },
-    { id: "caddy", category: "infrastructure", icon: "Shield" },
-    { id: "systemd", category: "infrastructure", icon: "Cpu" },
-    { id: "letsEncrypt", category: "infrastructure", icon: "Shield" },
-    { id: "githubActions", category: "tools", icon: "GitFork" },
-    { id: "r2Rclone", category: "tools", icon: "HardDrive" },
+    { id: "nextjs", category: "frontend", icon: "Layout" },
+    { id: "postgresql", category: "backendDb", icon: "Database" },
+    { id: "sqlite", category: "backendDb", icon: "HardDrive" },
+    { id: "vercel", category: "infrastructure", icon: "Cloud" },
   ];
 
   const technologies: Technology[] = technologyConfig.map((item) => ({
@@ -735,26 +742,31 @@ function TechView({ copy }: { copy: DashboardCopy }) {
     description: copy.techItems[item.id].description,
   }));
 
-  const technologiesByCategory = categoryOrder.map((category) => ({
-    category,
-    label: copy.techCategories[category],
-    items: technologies.filter(
-      (technology) => technology.category === category,
-    ),
-  }));
+  // A stack shows only the categories it has technologies in.
+  const technologiesByCategory = categoryOrder
+    .map((category) => ({
+      category,
+      label: copy.techCategories[category],
+      items: technologies.filter(
+        (technology) => technology.category === category,
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
   const secondaryTechnologies = secondaryTechnologyConfig.map((item) => ({
     category: item.category,
     icon: item.icon,
     name: copy.techItems[item.id].name,
     description: copy.techItems[item.id].description,
   }));
-  const secondaryTechnologiesByCategory = categoryOrder.map((category) => ({
-    category,
-    label: copy.techCategories[category],
-    items: secondaryTechnologies.filter(
-      (technology) => technology.category === category,
-    ),
-  }));
+  const secondaryTechnologiesByCategory = categoryOrder
+    .map((category) => ({
+      category,
+      label: copy.techCategories[category],
+      items: secondaryTechnologies.filter(
+        (technology) => technology.category === category,
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
 
   return (
     <section className="mx-auto w-full max-w-6xl space-y-10">

@@ -159,7 +159,6 @@ func TestDashboardAiPulseRenders(t *testing.T) {
 	cfg := &config.Config{BaseURL: "https://karotammela.fi"}
 	h := New(cfg, vr, conn, nil, nil)
 
-
 	req := httptest.NewRequest(http.MethodGet, "/fi/dashboard?view=ai-pulse", nil)
 	w := httptest.NewRecorder()
 	h.Dashboard(w, req)
@@ -210,7 +209,6 @@ func TestDashboardAiPulseLists(t *testing.T) {
 	}
 	cfg := &config.Config{BaseURL: "https://karotammela.fi"}
 	h := New(cfg, vr, conn, nil, nil)
-
 
 	req := httptest.NewRequest(http.MethodGet, "/fi/dashboard?view=ai-pulse", nil)
 	w := httptest.NewRecorder()
@@ -304,7 +302,6 @@ func TestDashboardAiPulseNoDBFailClosed(t *testing.T) {
 	}
 	cfg := &config.Config{BaseURL: "https://karotammela.fi"}
 	h := New(cfg, vr, nil, nil, nil)
-
 
 	req := httptest.NewRequest(http.MethodGet, "/fi/dashboard?view=ai-pulse", nil)
 	w := httptest.NewRecorder()

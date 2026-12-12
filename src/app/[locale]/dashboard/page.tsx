@@ -273,6 +273,7 @@ export default async function DashboardPage({
           go: { name: t("techItems.go.name"), description: t("techItems.go.description") },
           chi: { name: t("techItems.chi.name"), description: t("techItems.chi.description") },
           htmx: { name: t("techItems.htmx.name"), description: t("techItems.htmx.description") },
+          alpineJs: { name: t("techItems.alpineJs.name"), description: t("techItems.alpineJs.description") },
           sqliteWal: { name: t("techItems.sqliteWal.name"), description: t("techItems.sqliteWal.description") },
           hetzner: { name: t("techItems.hetzner.name"), description: t("techItems.hetzner.description") },
           caddy: { name: t("techItems.caddy.name"), description: t("techItems.caddy.description") },

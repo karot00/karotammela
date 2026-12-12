@@ -101,6 +101,7 @@ var strokeIcons = map[string]string{
 	"go":          `<path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="2"/>`,
 	"chi":         `<path d="M5 5h14v14H5z"/><path d="M9 9h6v6H9z"/>`,
 	"htmx":        `<path d="m5 5 14 14M19 5 5 19"/><circle cx="12" cy="12" r="9"/>`,
+	"alpineJs":    `<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>`,
 	"sqliteWal":   `<path d="M4 5h16v14H4z"/><path d="M4 9h16M8 5v14M12 5v14"/>`,
 	"hetzner":     `<path d="M4 4h16v16H4z"/><path d="M8 8h8v8H8z"/>`,
 	"caddy":       `<path d="M12 3 4 8v8l8 5 8-5V8z"/><path d="m8 12 3 3 5-6"/>`,

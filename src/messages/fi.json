@@ -141,6 +141,7 @@
       "go": { "name": "Go", "description": "Kompiloitu kieli itse hostattuun sovellukseen." },
       "chi": { "name": "chi", "description": "Pieni ja yhdisteltävä HTTP-reititin Golle." },
       "htmx": { "name": "HTMX", "description": "HTML-pohjaiset käyttöliittymäinteraktiot ilman raskasta frontend-ajonaikaista ympäristöä." },
+      "alpineJs": { "name": "Alpine.js", "description": "Kevyt JavaScript-kirjasto selaimen vuorovaikutukseen suoraan HTML:ssä." },
       "sqliteWal": { "name": "SQLite + WAL", "description": "Tuotantotietokanta migraatioilla, varmuuskopioilla ja palautusharjoituksilla." },
       "hetzner": { "name": "Hetzner VPS", "description": "Itse ylläpidetty CX23-palvelin Helsingissä." },
       "caddy": { "name": "Caddy", "description": "Reverse proxy automaattisella HTTPS:llä." },
