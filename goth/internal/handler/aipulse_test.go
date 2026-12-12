@@ -140,9 +140,9 @@ func TestAiPulseStocksEmptyHistory(t *testing.T) {
 }
 
 // TestDashboardAiPulseRenders wires the stocks chart end-to-end through the
-// Dashboard handler: a valid unlock cookie, a seeded stock row, and a fresh
-// renderer. It asserts the ai-pulse view emits the chart script, the ticker
-// selector, and the embedded initial-data JSON.
+// Dashboard handler with a seeded stock row and a fresh renderer. It asserts
+// the ai-pulse view emits the chart script, the ticker selector, and the
+// embedded initial-data JSON.
 func TestDashboardAiPulseRenders(t *testing.T) {
 	conn := newTestDB(t)
 	vol := int64(4_000_000)
@@ -156,13 +156,11 @@ func TestDashboardAiPulseRenders(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewRenderer: %v", err)
 	}
-	cfg := &config.Config{UnlockCookieSecret: "testsecret", BaseURL: "https://karotammela.fi"}
+	cfg := &config.Config{BaseURL: "https://karotammela.fi"}
 	h := New(cfg, vr, conn, nil, nil)
 
-	cookieVal := security.CreateUnlockCookieValue(security.UnlockPayload{SessionID: "x", Locale: "fi", UnlockedAt: 1753352400}, "testsecret")
 
 	req := httptest.NewRequest(http.MethodGet, "/fi/dashboard?view=ai-pulse", nil)
-	req.AddCookie(&http.Cookie{Name: "karot_unlock", Value: cookieVal})
 	w := httptest.NewRecorder()
 	h.Dashboard(w, req)
 
@@ -210,13 +208,11 @@ func TestDashboardAiPulseLists(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewRenderer: %v", err)
 	}
-	cfg := &config.Config{UnlockCookieSecret: "testsecret", BaseURL: "https://karotammela.fi"}
+	cfg := &config.Config{BaseURL: "https://karotammela.fi"}
 	h := New(cfg, vr, conn, nil, nil)
 
-	cookieVal := security.CreateUnlockCookieValue(security.UnlockPayload{SessionID: "x", Locale: "fi", UnlockedAt: 1753352400}, "testsecret")
 
 	req := httptest.NewRequest(http.MethodGet, "/fi/dashboard?view=ai-pulse", nil)
-	req.AddCookie(&http.Cookie{Name: "karot_unlock", Value: cookieVal})
 	w := httptest.NewRecorder()
 	h.Dashboard(w, req)
 
@@ -306,13 +302,11 @@ func TestDashboardAiPulseNoDBFailClosed(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewRenderer: %v", err)
 	}
-	cfg := &config.Config{UnlockCookieSecret: "testsecret", BaseURL: "https://karotammela.fi"}
+	cfg := &config.Config{BaseURL: "https://karotammela.fi"}
 	h := New(cfg, vr, nil, nil, nil)
 
-	cookieVal := security.CreateUnlockCookieValue(security.UnlockPayload{SessionID: "x", Locale: "fi", UnlockedAt: 1753352400}, "testsecret")
 
 	req := httptest.NewRequest(http.MethodGet, "/fi/dashboard?view=ai-pulse", nil)
-	req.AddCookie(&http.Cookie{Name: "karot_unlock", Value: cookieVal})
 	w := httptest.NewRecorder()
 	h.Dashboard(w, req)
 

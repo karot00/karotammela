@@ -19,6 +19,12 @@ export function SiteHeader() {
         </Link>
         <nav className="flex items-center gap-2 sm:gap-3" aria-label="Primary">
           <Link
+            href="/dashboard"
+            className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground"
+          >
+            {t("dashboardLink")}
+          </Link>
+          <Link
             href="/blog"
             className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground"
           >

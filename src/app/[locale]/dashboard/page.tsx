@@ -1,17 +1,14 @@
-import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 import { UnlockedDashboard } from "@/components/unlocked-dashboard";
 import type { AiPulseData } from "@/components/ai-pulse/ai-pulse-shell";
-import {
-  getAllBlogPosts,
-  getBlogPostBySlug,
-  normalizeBlogViewQuery,
-  paginateBlogPosts,
-} from "@/lib/blog";
 import { getChangelog } from "@/lib/changelog";
+import {
+  getDashboardViewPath,
+  normalizeDashboardView,
+} from "@/lib/dashboard-views";
 import { getCachedDashboardStats } from "@/lib/db/stats-cache";
 import {
   getAvailableTickers,
@@ -20,7 +17,6 @@ import {
   getStockHistory,
 } from "@/lib/db/queries";
 import { getLocaleFromSegment, getLocalizedAlternates } from "@/lib/seo";
-import { verifyUnlockCookieValue } from "@/lib/security/unlock-cookie";
 import { trackServerEvent } from "@/lib/telemetry/events";
 import { AI_TICKERS } from "@/lib/ai/stocks-fetcher";
 
@@ -28,7 +24,6 @@ type DashboardPageProps = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{
     view?: string;
-    page?: string;
     post?: string;
   }>;
 };
@@ -44,10 +39,10 @@ type StatsResponse = {
 
 export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
+  searchParams,
+}: DashboardPageProps): Promise<Metadata> {
   const { locale } = await params;
+  const { view } = await searchParams;
   const currentLocale = getLocaleFromSegment(locale);
   const t = await getTranslations({
     locale: currentLocale,
@@ -57,11 +52,9 @@ export async function generateMetadata({
   return {
     title: t("title"),
     description: t("description") || undefined,
-    alternates: getLocalizedAlternates("dashboard"),
-    robots: {
-      index: false,
-      follow: false,
-    },
+    alternates: getLocalizedAlternates(
+      getDashboardViewPath(normalizeDashboardView(view)),
+    ),
   };
 }
 
@@ -135,77 +128,32 @@ export default async function DashboardPage({
 }: DashboardPageProps) {
   const { locale } = await params;
   const query = await searchParams;
-  const normalizedBlogState = normalizeBlogViewQuery(query);
+
+  // The blog moved out of the dashboard: send old links to the blog itself.
+  if (query.view === "blog") {
+    permanentRedirect(
+      query.post
+        ? `/${locale}/blog/${encodeURIComponent(query.post)}`
+        : `/${locale}/blog`,
+    );
+  }
+
+  const view = normalizeDashboardView(query.view);
 
   setRequestLocale(locale);
-  const cookieStore = await cookies();
-  const unlockCookie = cookieStore.get("karot_unlock")?.value;
-  const secret = process.env.UNLOCK_COOKIE_SECRET;
-
-  if (!unlockCookie || !secret) {
-    redirect(`/${locale}`);
-  }
-
-  const payload = verifyUnlockCookieValue(unlockCookie, secret);
-
-  if (!payload) {
-    redirect(`/${locale}`);
-  }
-
-  trackServerEvent("dashboard.opened", {
-    locale,
-    sessionId: payload.sessionId,
-  });
+  trackServerEvent("dashboard.opened", { locale, view });
 
   const t = await getTranslations("dashboard");
   const stats = await getStats();
-  const posts = await getAllBlogPosts(locale === "fi" ? "fi" : "en");
-  const paginatedPosts = paginateBlogPosts(posts, normalizedBlogState.page, 10);
   const changelog = getChangelog(locale === "fi" ? "fi" : "en");
-  const aiPulse =
-    normalizedBlogState.view === "ai-pulse" ? await getAiPulseData() : null;
-
-  const selectedPost = normalizedBlogState.post
-    ? await getBlogPostBySlug(
-        locale === "fi" ? "fi" : "en",
-        normalizedBlogState.post,
-      )
-    : (paginatedPosts.items[0] ?? null);
+  const aiPulse = view === "ai-pulse" ? await getAiPulseData() : null;
 
   return (
     <UnlockedDashboard
       locale={locale}
-      initialView={normalizedBlogState.view}
+      initialView={view}
       changelog={changelog}
       aiPulse={aiPulse}
-      blog={{
-        page: paginatedPosts.page,
-        pageSize: paginatedPosts.pageSize,
-        total: paginatedPosts.total,
-        pages: paginatedPosts.pages,
-        hasPrev: paginatedPosts.hasPrev,
-        hasNext: paginatedPosts.hasNext,
-        requestedPost: normalizedBlogState.post,
-        selectedPost: selectedPost
-          ? {
-              title: selectedPost.title,
-              description: selectedPost.description,
-              publishedAt: selectedPost.publishedAt,
-              slug: selectedPost.slug,
-              draft: selectedPost.draft,
-              tags: selectedPost.tags,
-              body: selectedPost.body,
-            }
-          : null,
-        items: paginatedPosts.items.map((post) => ({
-          title: post.title,
-          description: post.description,
-          publishedAt: post.publishedAt,
-          slug: post.slug,
-          draft: post.draft,
-          tags: post.tags,
-        })),
-      }}
       stats={
         stats
           ? {
@@ -333,17 +281,6 @@ export default async function DashboardPage({
           githubActions: { name: t("techItems.githubActions.name"), description: t("techItems.githubActions.description") },
           r2Rclone: { name: t("techItems.r2Rclone.name"), description: t("techItems.r2Rclone.description") },
         },
-        blogPlaceholder: t("blogPlaceholder"),
-        blogPreviousLabel: t("blogPreviousLabel"),
-        blogNextLabel: t("blogNextLabel"),
-        blogBackLabel: t("blogBackLabel"),
-        blogPageLabel: t("blogPageLabel"),
-        blogNoPostsLabel: t("blogNoPostsLabel"),
-        blogMissingPostLabel: t("blogMissingPostLabel"),
-        blogShareLabel: t("blogShareLabel"),
-        blogShareCopiedLabel: t("blogShareCopiedLabel"),
-        blogShareErrorLabel: t("blogShareErrorLabel"),
-        blogDraftBadgeLabel: t("blogDraftBadgeLabel"),
         settingsLanguageTitle: t("settingsLanguageTitle"),
         settingsLanguageDescription: t("settingsLanguageDescription"),
         settingsCookieTitle: t("settingsCookieTitle"),

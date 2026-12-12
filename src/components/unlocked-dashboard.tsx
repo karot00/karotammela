@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Cloud,
   Code2,
@@ -25,10 +25,12 @@ import {
 import { ContactForm } from "@/components/contact-form";
 import { CookieConsentSettingsTrigger } from "@/components/cookie-consent-settings-trigger";
 import { LocaleSwitcher } from "@/components/locale-switcher";
-import { ShareButton } from "@/components/share-button";
 import { Button } from "@/components/ui/button";
 import type { ChangelogChangeType, ChangelogRelease } from "@/lib/changelog";
-import { renderMarkdownToSafeHtml } from "@/lib/markdown";
+import {
+  normalizeDashboardView,
+  type DashboardView,
+} from "@/lib/dashboard-views";
 
 type DashboardStats = {
   totalAttempts: number;
@@ -37,31 +39,6 @@ type DashboardStats = {
   highestLevel: number;
   avgMessagesToUnlock: number;
   latestUnlockAt: string | null;
-};
-
-export type DashboardBlogListItem = {
-  title: string;
-  description: string;
-  publishedAt: string;
-  slug: string;
-  draft: boolean;
-  tags: string[];
-};
-
-export type DashboardBlogDetail = DashboardBlogListItem & {
-  body: string;
-};
-
-export type DashboardBlogPayload = {
-  page: number;
-  pageSize: number;
-  total: number;
-  pages: number;
-  hasPrev: boolean;
-  hasNext: boolean;
-  items: DashboardBlogListItem[];
-  selectedPost: DashboardBlogDetail | null;
-  requestedPost: string | null;
 };
 
 type TechnologyCategoryId =
@@ -162,17 +139,6 @@ type DashboardCopy = {
       description: string;
     }
   >;
-  blogPlaceholder: string;
-  blogPreviousLabel: string;
-  blogNextLabel: string;
-  blogBackLabel: string;
-  blogPageLabel: string;
-  blogNoPostsLabel: string;
-  blogMissingPostLabel: string;
-  blogShareLabel: string;
-  blogShareCopiedLabel: string;
-  blogShareErrorLabel: string;
-  blogDraftBadgeLabel: string;
   settingsLanguageTitle: string;
   settingsLanguageDescription: string;
   settingsCookieTitle: string;
@@ -216,20 +182,11 @@ type UnlockedDashboardProps = {
   locale: string;
   copy: DashboardCopy;
   stats: DashboardStats | null;
-  blog: DashboardBlogPayload;
   changelog: ChangelogRelease[];
   aiPulse: AiPulseData | null;
   initialView?: DashboardView;
 };
 
-type DashboardView =
-  | "overview"
-  | "projects"
-  | "tech"
-  | "blog"
-  | "changelog"
-  | "settings"
-  | "ai-pulse";
 type ThemeMode = "dark" | "light";
 
 // rank sets a place's number: a tie repeats it and the next place skips
@@ -280,22 +237,32 @@ function updateDashboardQueryParams(
   return next;
 }
 
+const navItemClass =
+  "w-full rounded-lg px-3 py-2 text-left text-sm transition";
+const navItemIdleClass =
+  "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
+
 function SidebarNav({
+  locale,
   activeView,
   copy,
   onSelect,
   onClose,
 }: {
+  locale: string;
   activeView: DashboardView;
   copy: DashboardCopy;
   onSelect: (view: DashboardView) => void;
   onClose?: () => void;
 }) {
-  const navItems: Array<{ id: DashboardView; label: string }> = [
+  // The blog is its own page: its menu item leaves the dashboard.
+  const navItems: Array<
+    { id: DashboardView; label: string } | { href: string; label: string }
+  > = [
     { id: "overview", label: copy.navOverview },
     { id: "projects", label: copy.navProjects },
     { id: "tech", label: copy.navTech },
-    { id: "blog", label: copy.navBlog },
+    { href: `/${locale}/blog`, label: copy.navBlog },
     { id: "changelog", label: copy.navChangelog },
     { id: "ai-pulse", label: copy.navAiPulse },
     { id: "settings", label: copy.navSettings },
@@ -304,6 +271,18 @@ function SidebarNav({
   return (
     <nav className="space-y-1">
       {navItems.map((item) => {
+        if ("href" in item) {
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`block ${navItemClass} ${navItemIdleClass}`}
+            >
+              {item.label}
+            </Link>
+          );
+        }
+
         const isActive = item.id === activeView;
 
         return (
@@ -314,10 +293,10 @@ function SidebarNav({
               onSelect(item.id);
               onClose?.();
             }}
-            className={`w-full rounded-lg px-3 py-2 text-left text-sm transition ${
+            className={`${navItemClass} ${
               isActive
                 ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                : navItemIdleClass
             }`}
           >
             {item.label}
@@ -848,162 +827,6 @@ function TechView({ copy }: { copy: DashboardCopy }) {
   );
 }
 
-function BlogView({
-  copy,
-  blog,
-  locale,
-  onPageChange,
-  onOpenPost,
-}: {
-  copy: DashboardCopy;
-  blog: DashboardBlogPayload;
-  locale: string;
-  onPageChange: (page: number) => void;
-  onOpenPost: (slug: string) => void;
-}) {
-  const localeCode = locale === "fi" ? "fi-FI" : "en-US";
-  const activeSlug = blog.selectedPost?.slug ?? blog.requestedPost;
-  const readerRef = useRef<HTMLElement | null>(null);
-
-  // On narrow screens the reader renders below the title cards, so the view
-  // does not appear to change when a post is opened. Scroll it into view so
-  // the user sees the selected post they clicked.
-  useEffect(() => {
-    if (!blog.selectedPost) return;
-    if (typeof window === "undefined") return;
-    if (!window.matchMedia("(max-width: 1023px)").matches) return;
-    readerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [blog.selectedPost?.slug, blog.selectedPost]);
-
-  if (blog.total === 0) {
-    return (
-      <section className="flex min-h-[320px] items-center justify-center rounded-xl border border-border bg-card p-6">
-        <p className="text-base text-muted-foreground">
-          {copy.blogNoPostsLabel}
-        </p>
-      </section>
-    );
-  }
-
-  return (
-    <section className="grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
-      <div className="min-w-0 rounded-xl border border-border bg-card p-4">
-        <div className="space-y-3">
-          {blog.items.map((post) => {
-            const publishedAt = new Intl.DateTimeFormat(localeCode, {
-              dateStyle: "medium",
-            }).format(new Date(post.publishedAt));
-
-            const isActive = post.slug === activeSlug;
-
-            return (
-              <article
-                key={post.slug}
-                className={`rounded-lg border p-3 transition-colors ${
-                  isActive
-                    ? "border-primary bg-primary/5 ring-1 ring-primary"
-                    : "border-border bg-background hover:bg-muted/40"
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => onOpenPost(post.slug)}
-                  aria-current={isActive ? "true" : undefined}
-                  className="w-full text-left"
-                >
-                  <p
-                    className={`text-sm font-semibold ${
-                      isActive ? "text-primary" : "text-foreground"
-                    }`}
-                  >
-                    {post.title}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {publishedAt}
-                  </p>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {post.description}
-                  </p>
-                  {post.draft ? (
-                    <span className="mt-2 inline-block rounded border border-border bg-muted px-2 py-0.5 text-[11px] text-foreground">
-                      {copy.blogDraftBadgeLabel}
-                    </span>
-                  ) : null}
-                </button>
-              </article>
-            );
-          })}
-        </div>
-
-        <div className="mt-4 flex items-center justify-between gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={!blog.hasPrev}
-            onClick={() => onPageChange(blog.page - 1)}
-          >
-            {copy.blogPreviousLabel}
-          </Button>
-          <p className="text-xs text-muted-foreground">
-            {copy.blogPageLabel} {blog.page} / {blog.pages}
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={!blog.hasNext}
-            onClick={() => onPageChange(blog.page + 1)}
-          >
-            {copy.blogNextLabel}
-          </Button>
-        </div>
-      </div>
-
-      <article
-        ref={readerRef}
-        className="min-w-0 scroll-mt-20 rounded-xl border border-border bg-card p-6"
-      >
-        {blog.selectedPost ? (
-          <div className="mx-auto w-full min-w-0 max-w-3xl">
-            <div className="flex items-center gap-3">
-              <h2 className="text-xl font-semibold text-foreground">
-                {blog.selectedPost.title}
-              </h2>
-            </div>
-            <ShareButton
-              url={`/${locale}/blog/${blog.selectedPost.slug}`}
-              title={blog.selectedPost.title}
-              text={blog.selectedPost.description}
-              label={copy.blogShareLabel}
-              copiedLabel={copy.blogShareCopiedLabel}
-              errorLabel={copy.blogShareErrorLabel}
-              className="mt-3"
-            />
-            <p className="mt-2 text-sm text-muted-foreground">
-              {new Intl.DateTimeFormat(localeCode, {
-                dateStyle: "medium",
-              }).format(new Date(blog.selectedPost.publishedAt))}
-            </p>
-            <div
-              className="blog-prose mt-4"
-              dangerouslySetInnerHTML={{
-                __html: renderMarkdownToSafeHtml(blog.selectedPost.body),
-              }}
-            />
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            {blog.requestedPost
-              ? copy.blogMissingPostLabel
-              : copy.blogPlaceholder}
-          </p>
-        )}
-      </article>
-    </section>
-  );
-}
-
 function ChangelogView({
   copy,
   locale,
@@ -1192,7 +1015,6 @@ export function UnlockedDashboard(props: UnlockedDashboardProps) {
     locale,
     copy,
     stats,
-    blog,
     changelog,
     aiPulse,
     initialView = "overview",
@@ -1231,57 +1053,20 @@ export function UnlockedDashboard(props: UnlockedDashboardProps) {
     });
   };
 
+  // Every view but the overview keeps its own ?view= address, so it can be
+  // linked to, reloaded and found by search engines.
   const onSelectView = (view: DashboardView) => {
     setLocalView(view);
-
-    if (view === "blog") {
-      replaceQuery({ view: "blog" });
-      return;
-    }
-
-    if (view === "changelog") {
-      replaceQuery({ view: "changelog", page: null, post: null });
-      return;
-    }
-
-    if (view === "ai-pulse") {
-      replaceQuery({ view: "ai-pulse", page: null, post: null });
-      return;
-    }
-
-    replaceQuery({ view: null, page: null, post: null });
-  };
-
-  const onBlogPageChange = (page: number) => {
-    replaceQuery({ view: "blog", page: String(page), post: null });
-  };
-
-  const onBlogOpenPost = (slug: string) => {
-    replaceQuery({ view: "blog", post: slug });
+    replaceQuery({ view: view === "overview" ? null : view });
   };
 
   const viewParam = searchParams.get("view");
   const activeView: DashboardView =
-    viewParam === "blog" ||
-    viewParam === "changelog" ||
-    viewParam === "ai-pulse"
-      ? (viewParam as DashboardView)
-      : localView;
+    viewParam === null ? localView : normalizeDashboardView(viewParam);
 
   let view = <OverviewView locale={locale} copy={copy} stats={stats} />;
   if (activeView === "projects") view = <ProjectsView copy={copy} />;
   if (activeView === "tech") view = <TechView copy={copy} />;
-  if (activeView === "blog") {
-    view = (
-      <BlogView
-        copy={copy}
-        blog={blog}
-        locale={locale}
-        onPageChange={onBlogPageChange}
-        onOpenPost={onBlogOpenPost}
-      />
-    );
-  }
   if (activeView === "changelog") {
     view = <ChangelogView copy={copy} locale={locale} changelog={changelog} />;
   }
@@ -1325,6 +1110,7 @@ export function UnlockedDashboard(props: UnlockedDashboardProps) {
         </p>
         <div className="mt-4">
           <SidebarNav
+            locale={locale}
             activeView={activeView}
             copy={copy}
             onSelect={onSelectView}
@@ -1374,6 +1160,7 @@ export function UnlockedDashboard(props: UnlockedDashboardProps) {
           {mobileMenuOpen ? (
             <div className="mt-3 rounded-xl border border-border bg-card p-3 md:hidden">
               <SidebarNav
+                locale={locale}
                 activeView={activeView}
                 copy={copy}
                 onSelect={onSelectView}

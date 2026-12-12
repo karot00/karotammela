@@ -28,6 +28,10 @@ func (h *Handlers) Sitemap(w http.ResponseWriter, r *http.Request) {
 	for _, loc := range i18n.Locales {
 		b.WriteString(sitemapURL(base+"/"+loc, "", "weekly", "0.9"))
 		b.WriteString(sitemapURL(base+"/"+loc+"/blog", "", "daily", "0.8"))
+		b.WriteString(sitemapURL(base+"/"+loc+"/dashboard", "", "weekly", "0.9"))
+		for _, view := range indexedDashboardViews {
+			b.WriteString(sitemapURL(base+"/"+loc+"/dashboard?view="+view, "", "weekly", "0.8"))
+		}
 		b.WriteString(sitemapURL(base+"/"+loc+"/privacy", "", "monthly", "0.5"))
 	}
 

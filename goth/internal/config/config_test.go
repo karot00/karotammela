@@ -37,7 +37,6 @@ func TestLoadDefaults(t *testing.T) {
 	t.Setenv("GOTH_ENV", "")
 	t.Setenv("GOTH_PORT", "")
 	t.Setenv("GOOGLE_GENERATIVE_AI_API_KEY", "")
-	t.Setenv("UNLOCK_COOKIE_SECRET", "")
 	c := Load()
 	if c.IsProduction() {
 		t.Error("default env must not be production")
@@ -45,7 +44,7 @@ func TestLoadDefaults(t *testing.T) {
 	if c.Port != "8080" {
 		t.Errorf("default port = %q, want 8080", c.Port)
 	}
-	if c.GoogleAPIKey != "" || c.UnlockCookieSecret != "" {
+	if c.GoogleAPIKey != "" {
 		t.Error("secrets must default empty")
 	}
 }

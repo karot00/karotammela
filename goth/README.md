@@ -99,16 +99,11 @@ Caddy routing lives in `deploy/caddy/Caddyfile` (Go default, `tech=next` →
 Next.js, `/__compare/*` probe routes); validate + exercise it locally with
 `deploy/smoke-local.sh`.
 
-## Drills and interop vectors
+## Drills
 
 ```bash
 ./test/drill-standalone.sh   # Phase 12.5g: standalone + failure-drill gate
 ```
-
-The unlock-cookie cross-stack contract lives in
-`../shared/security/unlock-cookie-vectors.json` (regenerate with
-`node --import tsx ../scripts/generate-unlock-cookie-vectors.ts` then
-`go run ./test/genvectors`), consumed by both stacks' test suites.
 
 ## Test & lint
 

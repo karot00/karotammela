@@ -9,30 +9,12 @@
 | Name | Purpose | Options | Set by |
 | --- | --- | --- | --- |
 | `tech` | Selects the active stack (`go` or `next`). | `Path=/; Max-Age=31536000; SameSite=Lax`; `Secure` added in production TLS | Tech Switcher widget (both stacks) |
-| `karot_unlock` | Signed proof of SENTINEL-7 unlock; grants dashboard access. | `Path=/; HttpOnly; SameSite=Lax; Max-Age=1209600`; `Secure` in production | Go `/api/sentinel` + commit; Next.js equivalent |
 | `theme` | Persistent `dark`/`light` theme. | `Path=/; Max-Age=31536000` | Theme toggle (both stacks) |
 | `locale` | Optional explicit locale preference. | `Path=/; Max-Age=31536000` | Locale switcher (both stacks) |
 | `karot_consent` | Consent decision payload (see §9). | `Path=/; Max-Age=15552000; SameSite=Lax`; `Secure` on HTTPS | Consent banner/modal client JS (both stacks) |
 
-Cross-stack unlock compatibility: both stacks verify the same HMAC-signed
-`karot_unlock` payload (`sessionId`, `locale`, `unlockedAt` — camelCase,
-matching `JSON.stringify`/`json.Marshal` output in both implementations) with
-the shared `UNLOCK_COOKIE_SECRET`. Switching stacks never resets unlock, theme,
-locale, or consent because the cookie names and options are identical.
-
-**Value format (12.5f golden-vector contract):**
-`base64url(JSON, no padding) + "." + base64url(HMAC-SHA256(secret, payload-part),
-no padding)`. JSON keys are emitted in `sessionId, locale, unlockedAt` order
-with no HTML escaping (`<`, `>`, `&` stay raw, like `JSON.stringify`).
-Validation: HMAC first (constant time, length-checked), then each field must be
-present with the right JSON type (string, string, number) — empty strings and
-`unlockedAt: 0` are ACCEPTED (reference `typeof` semantics, explicitly aligned
-in Phase 12.5f); missing keys, null, and wrong JSON types are rejected. Only
-the first two `.`-separated segments are examined; trailing segments are
-ignored (reference `split(".")` semantics). Interop is proven by the shared
-golden vectors in `shared/security/unlock-cookie-vectors.json`, consumed by
-`goth/internal/security/unlock_cookie_golden_test.go` and
-`src/lib/security/unlock-cookie.golden.test.ts`.
+Switching stacks never resets theme, locale, or consent because the cookie
+names and options are identical. The dashboard is public: no cookie gates it.
 
 ## 2. Locale behavior
 
@@ -62,6 +44,12 @@ Every page emits identical `<title>`, description, `rel=canonical` (pointing at
 the Next.js primary URL), and OG/Twitter tags in both stacks to avoid
 duplicate-content penalties during the experiment. `robots.txt` and
 `sitemap.xml` are parity-equivalent.
+
+The dashboard is indexed. `/{locale}/dashboard` and the views with content of
+their own (`?view=projects`, `?view=tech`, `?view=changelog`, `?view=ai-pulse`)
+each have their own canonical URL and sitemap entry; settings points at the
+overview. The blog is not part of the dashboard: `?view=blog` redirects (308)
+to `/{locale}/blog`, and `?view=blog&post={slug}` to `/{locale}/blog/{slug}`.
 
 ## 5. Comparison endpoints
 
@@ -141,7 +129,7 @@ Alpine). Both stacks honor the same cookie so switching never re-prompts.
   values become `false`; a missing/unparseable `updatedAt` becomes the current
   time (banner hidden); `"categories": null` counts as a stored shape.
 - **Storage inventory**: the preferences modal lists the same items as
-  `config.ts` (`karot_unlock`, `NEXT_LOCALE`, `karot-theme`, Umami cookieless
+  `config.ts` (`karot_consent`, `NEXT_LOCALE`, `karot-theme`, Umami cookieless
   analytics). The reference does not localize item purposes/durations, so both
   locales show identical strings.
 - **Reopen**: `window.__gothConsent.open()` / `.close()` are exposed on every

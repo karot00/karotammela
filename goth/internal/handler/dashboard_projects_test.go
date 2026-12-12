@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"goth/internal/config"
-	"goth/internal/security"
 	"goth/internal/view"
 )
 
@@ -18,12 +17,10 @@ func TestDashboardProjects(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewRenderer: %v", err)
 	}
-	cfg := &config.Config{UnlockCookieSecret: "testsecret", BaseURL: "https://karotammela.fi"}
+	cfg := &config.Config{BaseURL: "https://karotammela.fi"}
 	h := New(cfg, vr, newTestDB(t), nil, nil)
-	cookieVal := security.CreateUnlockCookieValue(security.UnlockPayload{SessionID: "x", Locale: "fi", UnlockedAt: 1753352400}, "testsecret")
 
 	req := httptest.NewRequest(http.MethodGet, "/fi/dashboard?view=projects", nil)
-	req.AddCookie(&http.Cookie{Name: "karot_unlock", Value: cookieVal})
 	w := httptest.NewRecorder()
 	h.Dashboard(w, req)
 

@@ -97,7 +97,6 @@ func (h *Handlers) SentinelStream(w http.ResponseWriter, r *http.Request) {
 	unlocked := ai.IsUnlockTriggered(fullText, finalLevel)
 	clean := ai.StripLevelTag(fullText)
 
-	h.setUnlockCookie(w, sessionID, locale, unlocked)
 	// Persist unless the input is exactly the access code: that case is the
 	// direct-unlock path handled (and persisted) by SentinelCommit, mirroring
 	// the Next.js route where the exact-code check precedes streaming. Inputs
@@ -150,7 +149,6 @@ func (h *Handlers) SentinelCommit(w http.ResponseWriter, r *http.Request) {
 		if req.Locale == "fi" {
 			msg = "Tunnistettu. Suora avaus hyväksytty."
 		}
-		h.setUnlockCookie(w, req.SessionID, req.Locale, true)
 		if h.conn != nil {
 			_ = db.PersistTurn(h.conn, req.SessionID, req.Locale, latest, msg, level, true)
 		}
@@ -168,7 +166,6 @@ func (h *Handlers) SentinelCommit(w http.ResponseWriter, r *http.Request) {
 	// the streaming path handles normal chat.
 	level := ai.ApplyInputAdjustment(req.CurrentLevel, latest)
 	unlocked := ai.IsUnlockTriggered("", level)
-	h.setUnlockCookie(w, req.SessionID, req.Locale, unlocked)
 	if h.conn != nil {
 		_ = db.PersistTurn(h.conn, req.SessionID, req.Locale, latest, "", level, unlocked)
 	}
@@ -179,26 +176,6 @@ func (h *Handlers) SentinelCommit(w http.ResponseWriter, r *http.Request) {
 		"accessCode": unlockedAccess(unlocked),
 	})
 	io.WriteString(w, string(resp))
-}
-
-func (h *Handlers) setUnlockCookie(w http.ResponseWriter, sessionID, locale string, unlocked bool) {
-	if !unlocked || h.cfg.UnlockCookieSecret == "" {
-		return
-	}
-	value := security.CreateUnlockCookieValue(security.UnlockPayload{
-		SessionID:  sessionID,
-		Locale:     locale,
-		UnlockedAt: time.Now().UnixMilli(),
-	}, h.cfg.UnlockCookieSecret)
-	http.SetCookie(w, &http.Cookie{
-		Name:     "karot_unlock",
-		Value:    value,
-		Path:     "/",
-		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
-		Secure:   h.cfg.IsProduction(),
-		MaxAge:   60 * 60 * 24 * 14,
-	})
 }
 
 func unlockedAccess(unlocked bool) *string {

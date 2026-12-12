@@ -57,7 +57,7 @@ if ss -tln 2>/dev/null | grep -q ':8080 '; then
 else
   go build -o "$WORK/goth" ./cmd/server || { echo "build failed" >&2; exit 1; }
   ( cd "$WORK" && GOTH_PORT=8080 GOTH_DB_PATH="$WORK/smoke.db" GOTH_ENV=development \
-      UNLOCK_COOKIE_SECRET=smoke-secret ./goth >"$WORK/goth.log" 2>&1 ) &
+      ./goth >"$WORK/goth.log" 2>&1 ) &
   SRV_PID=$!
   for _ in $(seq 1 50); do
     curl -fsS --max-time 1 http://localhost:8080/api/ping >/dev/null 2>&1 && break

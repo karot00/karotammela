@@ -1,6 +1,29 @@
 {
   "releases": [
     {
+      "version": "v2.3",
+      "date": "2026-12-12",
+      "title": "Dashboard avoimeksi kaikille",
+      "changes": [
+        {
+          "type": "changed",
+          "text": "Dashboard on nyt avoin kaikille ja löytyy ylävalikosta. AI-portsaria ei tarvitse enää ohittaa, ja hakukoneet voivat indeksoida dashboardin näkymät."
+        },
+        {
+          "type": "changed",
+          "text": "AI-portsarin voi yhä voittaa: kun luottamusmittari täyttyy, palkintona on onnittelu."
+        },
+        {
+          "type": "removed",
+          "text": "Poistettu avauseväste karot_unlock, paluuikkuna ja salaisen pääsykoodin näyttäminen."
+        },
+        {
+          "type": "removed",
+          "text": "Dashboardin oma blogilukija poistettu. Blogi-valikko ja vanhat dashboardin bloglinkit vievät erilliseen blogiin."
+        }
+      ]
+    },
+    {
       "version": "v2.2",
       "date": "2026-12-12",
       "title": "Kielimallien leaderboard ja ChoreQuest",

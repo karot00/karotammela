@@ -48,10 +48,10 @@ export const CONSENT_CATEGORY_CONFIG: ReadonlyArray<ConsentCategoryConfig> = [
 
 export const CONSENT_INVENTORY: ReadonlyArray<ConsentInventoryItem> = [
   {
-    name: "karot_unlock",
+    name: "karot_consent",
     provider: "karotammela.fi",
-    purpose: "Sentinel unlock verification for dashboard access",
-    duration: "14 days",
+    purpose: "Store your cookie consent choices",
+    duration: "180 days",
     type: "cookie",
     category: "essential",
     required: true,

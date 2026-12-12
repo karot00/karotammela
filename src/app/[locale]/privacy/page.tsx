@@ -46,9 +46,6 @@ export default async function PrivacyPage({ params, searchParams }: Props) {
           <p>{t("cookiesBody")}</p>
           <ul>
             <li>
-              <code>karot_unlock</code>: {t("cookieUnlock")}
-            </li>
-            <li>
               <code>consent</code>: {t("cookieConsent")}
             </li>
           </ul>

@@ -5,7 +5,7 @@ import (
 	"html/template"
 	"net/http"
 	"net/url"
-	"strconv"
+	"slices"
 	"strings"
 
 	"goth/internal/ai"
@@ -15,29 +15,38 @@ import (
 	"goth/internal/i18n"
 )
 
-// dashboardViews are the valid ?view= values. Only blog/changelog/ai-pulse are
-// URL-persisted in the Next.js reference; for the SSR Go build every view is
-// reachable via ?view= so deep links and refreshes work without client state.
+// dashboardViews are the valid ?view= values, as in src/lib/dashboard-views.ts.
+// Every view is reachable via ?view= so deep links and refreshes work without
+// client state.
 var dashboardViews = map[string]bool{
 	"overview":  true,
 	"projects":  true,
 	"tech":      true,
-	"blog":      true,
 	"changelog": true,
 	"ai-pulse":  true,
 	"settings":  true,
 }
 
+// indexedDashboardViews have content of their own, so search engines get
+// their ?view= address as the canonical one. The overview lives at /dashboard
+// and settings points there too.
+var indexedDashboardViews = []string{"projects", "tech", "changelog", "ai-pulse"}
+
 func isValidView(v string) bool {
 	return dashboardViews[v]
 }
 
-// Dashboard renders the full unlocked dashboard with the active view selected
-// via ?view= (plus ?page= and ?post= for the blog reader).
+// Dashboard renders the dashboard with the active view selected via ?view=.
 func (h *Handlers) Dashboard(w http.ResponseWriter, r *http.Request) {
 	locale := h.resolveLocale(r)
-	if !h.hasUnlockedBefore(r) {
-		http.Redirect(w, r, "/"+locale, http.StatusSeeOther)
+
+	// The blog moved out of the dashboard: send old links to the blog itself.
+	if r.URL.Query().Get("view") == "blog" {
+		target := "/" + locale + "/blog"
+		if post := strings.TrimSpace(r.URL.Query().Get("post")); post != "" {
+			target += "/" + url.PathEscape(post)
+		}
+		http.Redirect(w, r, target, http.StatusPermanentRedirect)
 		return
 	}
 
@@ -51,6 +60,9 @@ func (h *Handlers) Dashboard(w http.ResponseWriter, r *http.Request) {
 
 	data := h.common(r, locale)
 	tr := func(key string) string { return i18n.T(locale, key) }
+	if slices.Contains(indexedDashboardViews, viewParam) {
+		withViewAlternates(data, viewParam)
+	}
 
 	data["ActiveView"] = viewParam
 	data["DashBase"] = "/" + locale + "/dashboard"
@@ -193,11 +205,6 @@ func (h *Handlers) Dashboard(w http.ResponseWriter, r *http.Request) {
 		),
 	}
 
-	// Blog reader.
-	if viewParam == "blog" {
-		h.dashboardBlogData(locale, r, data, tr)
-	}
-
 	// Changelog.
 	if viewParam == "changelog" {
 		cl, err := content.GetChangelog(locale)
@@ -319,55 +326,18 @@ func (h *Handlers) Dashboard(w http.ResponseWriter, r *http.Request) {
 	h.render(w, "dashboard", data)
 }
 
-func (h *Handlers) dashboardBlogData(locale string, r *http.Request, data map[string]any, tr func(string) string) {
-	posts, err := content.GetAllBlogPosts(locale)
-	if err != nil {
-		posts = []content.BlogPost{}
+// withViewAlternates points the canonical, og:url and hreflang links at the
+// view's own ?view= address.
+func withViewAlternates(data map[string]any, view string) {
+	query := "?view=" + view
+	data["Canonical"] = data["Canonical"].(string) + query
+	data["OGURL"] = data["OGURL"].(string) + query
+	links := data["Hreflangs"].([]hreflangLink)
+	viewLinks := make([]hreflangLink, len(links))
+	for i, link := range links {
+		viewLinks[i] = hreflangLink{Hreflang: link.Hreflang, Href: link.Href + query}
 	}
-	page := 1
-	if p := r.URL.Query().Get("page"); p != "" {
-		if v, e := strconv.Atoi(p); e == nil {
-			page = v
-		}
-	}
-	result := content.PaginateBlogPosts(posts, page, 10)
-
-	postParam := strings.TrimSpace(r.URL.Query().Get("post"))
-	var selected *content.BlogPost
-	missing := false
-	if postParam != "" {
-		sp, e := content.GetBlogPostBySlug(locale, postParam)
-		if e == nil && sp != nil {
-			selected = sp
-		} else {
-			missing = true
-		}
-	} else if len(result.Items) > 0 {
-		sp := result.Items[0]
-		selected = &sp
-	}
-
-	data["BlogItems"] = result.Items
-	data["BlogPage"] = result.Page
-	data["BlogPages"] = result.Pages
-	data["BlogHasPrev"] = result.HasPrev
-	data["BlogHasNext"] = result.HasNext
-	data["BlogPrevPage"] = result.Page - 1
-	data["BlogNextPage"] = result.Page + 1
-	data["BlogSelected"] = selected
-	data["BlogMissingPost"] = missing
-	data["BlogTotal"] = result.Total
-	data["BlogPrevLabel"] = tr("dashboard.blogPreviousLabel")
-	data["BlogNextLabel"] = tr("dashboard.blogNextLabel")
-	data["BlogPageLabel"] = tr("dashboard.blogPageLabel")
-	data["BlogNoPostsLabel"] = tr("dashboard.blogNoPostsLabel")
-	data["BlogMissingPostLabel"] = tr("dashboard.blogMissingPostLabel")
-	data["BlogPlaceholder"] = tr("dashboard.blogPlaceholder")
-	data["BlogBackLabel"] = tr("dashboard.blogBackLabel")
-	data["BlogShareLabel"] = tr("dashboard.blogShareLabel")
-	data["BlogShareCopiedLabel"] = tr("dashboard.blogShareCopiedLabel")
-	data["BlogShareErrorLabel"] = tr("dashboard.blogShareErrorLabel")
-	data["BlogDraftBadgeLabel"] = tr("dashboard.blogDraftBadgeLabel")
+	data["Hreflangs"] = viewLinks
 }
 
 func projectCard(title, description, href, githubHref, githubLabel string) map[string]any {

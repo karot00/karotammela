@@ -43,7 +43,6 @@
         {{if eq .ActiveView "overview"}}{{template "dash-overview" .}}{{end}}
         {{if eq .ActiveView "projects"}}{{template "dash-projects" .}}{{end}}
         {{if eq .ActiveView "tech"}}{{template "dash-tech" .}}{{end}}
-        {{if eq .ActiveView "blog"}}{{template "dash-blog" .}}{{end}}
         {{if eq .ActiveView "changelog"}}{{template "dash-changelog" .}}{{end}}
         {{if eq .ActiveView "ai-pulse"}}{{template "dash-aipulse" .}}{{end}}
         {{if eq .ActiveView "settings"}}{{template "dash-settings" .}}{{end}}
@@ -64,7 +63,7 @@
   <a href="{{.DashBase}}?view=overview" {{if eq .ActiveView "overview"}}aria-current="true"{{end}} class="block w-full rounded-lg px-3 py-2 text-left text-sm transition {{sideActive (eq .ActiveView "overview")}}">{{.NavOverview}}</a>
   <a href="{{.DashBase}}?view=projects" {{if eq .ActiveView "projects"}}aria-current="true"{{end}} class="block w-full rounded-lg px-3 py-2 text-left text-sm transition {{sideActive (eq .ActiveView "projects")}}">{{.NavProjects}}</a>
   <a href="{{.DashBase}}?view=tech" {{if eq .ActiveView "tech"}}aria-current="true"{{end}} class="block w-full rounded-lg px-3 py-2 text-left text-sm transition {{sideActive (eq .ActiveView "tech")}}">{{.NavTech}}</a>
-  <a href="{{.DashBase}}?view=blog" {{if eq .ActiveView "blog"}}aria-current="true"{{end}} class="block w-full rounded-lg px-3 py-2 text-left text-sm transition {{sideActive (eq .ActiveView "blog")}}">{{.NavBlog}}</a>
+  <a href="/{{.Locale}}/blog" class="block w-full rounded-lg px-3 py-2 text-left text-sm transition {{sideActive false}}">{{.NavBlog}}</a>
   <a href="{{.DashBase}}?view=changelog" {{if eq .ActiveView "changelog"}}aria-current="true"{{end}} class="block w-full rounded-lg px-3 py-2 text-left text-sm transition {{sideActive (eq .ActiveView "changelog")}}">{{.NavChangelog}}</a>
   <a href="{{.DashBase}}?view=ai-pulse" {{if eq .ActiveView "ai-pulse"}}aria-current="true"{{end}} class="block w-full rounded-lg px-3 py-2 text-left text-sm transition {{sideActive (eq .ActiveView "ai-pulse")}}">{{.NavAiPulse}}</a>
   <a href="{{.DashBase}}?view=settings" {{if eq .ActiveView "settings"}}aria-current="true"{{end}} class="block w-full rounded-lg px-3 py-2 text-left text-sm transition {{sideActive (eq .ActiveView "settings")}}">{{.NavSettings}}</a>
@@ -301,59 +300,6 @@
     </section>
   {{end}}
 </section>
-{{end}}
-
-{{define "dash-blog"}}
-{{if eq .BlogTotal 0}}
-  <section class="flex min-h-[320px] items-center justify-center rounded-xl border border-border bg-card p-6">
-    <p class="text-base text-muted-foreground">{{.BlogNoPostsLabel}}</p>
-  </section>
-{{else}}
-  <section class="grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
-    <div class="min-w-0 rounded-xl border border-border bg-card p-4">
-      <div class="space-y-3">
-        {{range .BlogItems}}
-          {{$isActive := and $.BlogSelected (eq $.BlogSelected.Slug .Slug)}}
-          <article class="rounded-lg border p-3 transition-colors {{if $isActive}}border-primary bg-primary/5 ring-1 ring-primary{{else}}border-border bg-background hover:bg-muted/40{{end}}">
-            <a href="{{$.DashBase}}?view=blog&post={{.Slug}}" {{if $isActive}}aria-current="true"{{end}} class="block w-full text-left">
-              <p class="text-sm font-semibold {{if $isActive}}text-primary{{else}}text-foreground{{end}}">{{.Title}}</p>
-              <p class="mt-1 text-xs text-muted-foreground">{{date $.Locale .PublishedAt}}</p>
-              <p class="mt-2 text-sm text-muted-foreground">{{.Description}}</p>
-              {{if .Draft}}<span class="mt-2 inline-block rounded border border-border bg-muted px-2 py-0.5 text-[11px] text-foreground">{{$.BlogDraftBadgeLabel}}</span>{{end}}
-            </a>
-          </article>
-        {{end}}
-      </div>
-
-      <div class="mt-4 flex items-center justify-between gap-2">
-        <a href="{{.DashBase}}?view=blog&page={{.BlogPrevPage}}" {{if not .BlogHasPrev}}aria-disabled="true" class="pointer-events-none inline-flex h-8 items-center justify-center rounded-md border border-input bg-background px-3 text-xs font-medium opacity-50 shadow-sm"{{else}}class="inline-flex h-8 items-center justify-center rounded-md border border-input bg-background px-3 text-xs font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground"{{end}}>{{.BlogPrevLabel}}</a>
-        <p class="text-xs text-muted-foreground">{{.BlogPageLabel}} {{.BlogPage}} / {{.BlogPages}}</p>
-        <a href="{{.DashBase}}?view=blog&page={{.BlogNextPage}}" {{if not .BlogHasNext}}aria-disabled="true" class="pointer-events-none inline-flex h-8 items-center justify-center rounded-md border border-input bg-background px-3 text-xs font-medium opacity-50 shadow-sm"{{else}}class="inline-flex h-8 items-center justify-center rounded-md border border-input bg-background px-3 text-xs font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground"{{end}}>{{.BlogNextLabel}}</a>
-      </div>
-    </div>
-
-    <article class="min-w-0 scroll-mt-20 rounded-xl border border-border bg-card p-6">
-      {{if .BlogSelected}}
-        <div class="mx-auto w-full min-w-0 max-w-3xl">
-          <h2 class="text-xl font-semibold text-foreground">{{.BlogSelected.Title}}</h2>
-          <div class="mt-3">
-            <button type="button" x-data="{ copied: false }" @click="navigator.share ? navigator.share({title: '{{.BlogSelected.Title}}', url: location.href}) : navigator.clipboard.writeText(location.href).then(() => { copied = true; setTimeout(() => copied = false, 1400) })"
-              class="inline-flex h-8 items-center justify-center rounded-md border border-input bg-background px-3 text-xs font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground">
-              <span x-show="!copied">{{.BlogShareLabel}}</span>
-              <span x-show="copied" x-cloak>{{.BlogShareCopiedLabel}}</span>
-            </button>
-          </div>
-          <p class="mt-2 text-sm text-muted-foreground">{{date $.Locale .BlogSelected.PublishedAt}}</p>
-          <div class="blog-prose mt-4">{{safe .BlogSelected.HTML}}</div>
-        </div>
-      {{else if .BlogMissingPost}}
-        <p class="text-sm text-muted-foreground">{{.BlogMissingPostLabel}}</p>
-      {{else}}
-        <p class="text-sm text-muted-foreground">{{.BlogPlaceholder}}</p>
-      {{end}}
-    </article>
-  </section>
-{{end}}
 {{end}}
 
 {{define "dash-changelog"}}

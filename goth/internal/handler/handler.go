@@ -173,46 +173,23 @@ func (h *Handlers) resolveLocale(r *http.Request) string {
 	return loc
 }
 
-func (h *Handlers) hasUnlockedBefore(r *http.Request) bool {
-	if h.cfg.UnlockCookieSecret == "" {
-		return false
-	}
-	c, err := r.Cookie("karot_unlock")
-	if err != nil {
-		return false
-	}
-	return security.VerifyUnlockCookieValue(c.Value, h.cfg.UnlockCookieSecret) != nil
-}
-
-func (h *Handlers) sentinelConfig(r *http.Request, locale string) string {
+func (h *Handlers) sentinelConfig(locale string) string {
 	tr := func(key string) string { return i18n.T(locale, key) }
 	cfg := map[string]any{
-		"locale":              locale,
-		"accessCode":          ai.GetAccessCode(),
-		"hasUnlockedBefore":   h.hasUnlockedBefore(r),
-		"dashboardPath":       "/" + locale + "/dashboard",
-		"homePath":            "/" + locale,
-		"title":               tr("home.sentinel.title"),
-		"subtitle":            tr("home.sentinel.subtitle"),
-		"meterLabel":          tr("home.sentinel.meterLabel"),
-		"inputPlaceholder":    tr("home.sentinel.inputPlaceholder"),
-		"sendLabel":           tr("home.sentinel.sendLabel"),
-		"resetLabel":          tr("home.sentinel.resetLabel"),
-		"initialMessage":      tr("home.sentinel.initialMessage"),
-		"unlockedLabel":       tr("home.sentinel.unlockedLabel"),
-		"unlockedCta":         tr("home.sentinel.unlockedCta"),
-		"pendingLabel":        tr("home.sentinel.pendingLabel"),
-		"errorLabel":          tr("home.sentinel.errorLabel"),
-		"returnOverlayTitle":  tr("home.sentinel.returnOverlayTitle"),
-		"returnOverlayBody":   tr("home.sentinel.returnOverlayBody"),
-		"playAgainLabel":      tr("home.sentinel.playAgainLabel"),
-		"goDashboardLabel":    tr("home.sentinel.goDashboardLabel"),
-		"bypassInstructions":  tr("home.sentinel.bypassInstructions"),
-		"revealPasscodeLabel": tr("home.sentinel.revealPasscodeLabel"),
-		"passcodeLabel":       tr("home.sentinel.passcodeLabel"),
-		"copyPasscodeLabel":   tr("home.sentinel.copyPasscodeLabel"),
-		"copiedPasscodeLabel": tr("home.sentinel.copiedPasscodeLabel"),
-		"directUnlockMessage": tr("home.sentinel.directUnlockMessage"),
+		"locale": locale,
+		// The client sends the exact access code straight to SentinelCommit.
+		"accessCode":       ai.GetAccessCode(),
+		"homePath":         "/" + locale,
+		"title":            tr("home.sentinel.title"),
+		"subtitle":         tr("home.sentinel.subtitle"),
+		"meterLabel":       tr("home.sentinel.meterLabel"),
+		"inputPlaceholder": tr("home.sentinel.inputPlaceholder"),
+		"sendLabel":        tr("home.sentinel.sendLabel"),
+		"resetLabel":       tr("home.sentinel.resetLabel"),
+		"initialMessage":   tr("home.sentinel.initialMessage"),
+		"unlockedLabel":    tr("home.sentinel.unlockedLabel"),
+		"pendingLabel":     tr("home.sentinel.pendingLabel"),
+		"errorLabel":       tr("home.sentinel.errorLabel"),
 	}
 	b, _ := json.Marshal(cfg)
 	// Guard against a literal "</" breaking out of the <script> JSON block.
@@ -229,7 +206,7 @@ func (h *Handlers) Home(w http.ResponseWriter, r *http.Request) {
 	data["Body2"] = tr("home.body2")
 	data["Body3"] = tr("home.body3")
 	data["Body4"] = tr("home.body4")
-	data["SentinelConfig"] = h.sentinelConfig(r, locale)
+	data["SentinelConfig"] = h.sentinelConfig(locale)
 	h.render(w, "home", data)
 }
 

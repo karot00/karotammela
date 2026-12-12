@@ -12,7 +12,6 @@ import {
   resolveNextLevel,
   stripLevelTag,
 } from "@/lib/ai/sentinel";
-import { createUnlockCookieValue } from "@/lib/security/unlock-cookie";
 import { runMigrationsIfNeeded } from "@/lib/db/migrate";
 import { persistSentinelTurn } from "@/lib/db/queries";
 import { enforceRateLimit, getClientIp } from "@/lib/security/rate-limit";
@@ -138,23 +137,6 @@ export async function POST(request: Request) {
       accessCode: getAccessCode(),
     });
 
-    if (process.env.UNLOCK_COOKIE_SECRET) {
-      const cookieValue = createUnlockCookieValue(
-        { sessionId, locale, unlockedAt: Date.now() },
-        process.env.UNLOCK_COOKIE_SECRET,
-      );
-
-      response.cookies.set({
-        name: "karot_unlock",
-        value: cookieValue,
-        httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 14,
-      });
-    }
-
     if (process.env.TURSO_DATABASE_URL) {
       try {
         await runMigrationsIfNeeded();
@@ -209,23 +191,6 @@ export async function POST(request: Request) {
       unlocked,
       accessCode: unlocked ? getAccessCode() : null,
     });
-
-    if (unlocked && process.env.UNLOCK_COOKIE_SECRET) {
-      const cookieValue = createUnlockCookieValue(
-        { sessionId, locale, unlockedAt: Date.now() },
-        process.env.UNLOCK_COOKIE_SECRET,
-      );
-
-      response.cookies.set({
-        name: "karot_unlock",
-        value: cookieValue,
-        httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 14,
-      });
-    }
 
     if (process.env.TURSO_DATABASE_URL) {
       try {

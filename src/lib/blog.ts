@@ -26,16 +26,6 @@ export type BlogPost = BlogFrontmatter & {
   sourcePath: string;
 };
 
-export type BlogPaginationResult = {
-  page: number;
-  pageSize: number;
-  total: number;
-  pages: number;
-  hasPrev: boolean;
-  hasNext: boolean;
-  items: BlogPost[];
-};
-
 const BLOG_CONTENT_ROOT = path.join(process.cwd(), "content", "blog");
 
 function isNodeErrorWithCode(
@@ -46,14 +36,6 @@ function isNodeErrorWithCode(
     "code" in error &&
     typeof (error as { code?: unknown }).code === "string"
   );
-}
-
-function normalizePage(input: number): number {
-  if (!Number.isFinite(input)) {
-    return 1;
-  }
-
-  return Math.max(1, Math.floor(input));
 }
 
 function isDraftVisible(draft: boolean) {
@@ -166,57 +148,4 @@ export async function getBlogPostBySlug(
   const posts = await getAllBlogPosts(locale);
 
   return posts.find((post) => post.slug === slug) ?? null;
-}
-
-export function paginateBlogPosts(
-  posts: BlogPost[],
-  requestedPage: number,
-  pageSize = 10,
-): BlogPaginationResult {
-  const safePageSize = Math.max(1, Math.floor(pageSize));
-  const total = posts.length;
-  const pages = Math.max(1, Math.ceil(total / safePageSize));
-  const page = Math.min(normalizePage(requestedPage), pages);
-  const startIndex = (page - 1) * safePageSize;
-
-  return {
-    page,
-    pageSize: safePageSize,
-    total,
-    pages,
-    hasPrev: page > 1,
-    hasNext: page < pages,
-    items: posts.slice(startIndex, startIndex + safePageSize),
-  };
-}
-
-export function normalizeBlogViewQuery(input: {
-  view?: string;
-  page?: string;
-  post?: string;
-}): {
-  view: "overview" | "blog" | "changelog" | "ai-pulse";
-  page: number;
-  post: string | null;
-} {
-  const view: "overview" | "blog" | "changelog" | "ai-pulse" =
-    input.view === "blog"
-      ? "blog"
-      : input.view === "changelog"
-        ? "changelog"
-        : input.view === "ai-pulse"
-          ? "ai-pulse"
-          : "overview";
-  const pageValue = Number(input.page);
-  const page = Number.isFinite(pageValue) ? normalizePage(pageValue) : 1;
-
-  if (!input.post) {
-    return { view, page, post: null };
-  }
-
-  return {
-    view,
-    page,
-    post: slugPattern.test(input.post) ? input.post : null,
-  };
 }

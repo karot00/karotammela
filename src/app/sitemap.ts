@@ -2,6 +2,10 @@ import type { MetadataRoute } from "next";
 
 import { routing } from "@/i18n/routing";
 import { getAllBlogPosts } from "@/lib/blog";
+import {
+  getDashboardViewPath,
+  INDEXED_DASHBOARD_VIEWS,
+} from "@/lib/dashboard-views";
 import { toAbsoluteUrl } from "@/lib/site-url";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -25,6 +29,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "daily" as const,
         priority: 0.8,
       },
+      {
+        url: toAbsoluteUrl(`/${locale}/dashboard`),
+        lastModified: new Date(),
+        changeFrequency: "weekly" as const,
+        priority: 0.9,
+      },
+      ...INDEXED_DASHBOARD_VIEWS.map((view) => ({
+        url: toAbsoluteUrl(`/${locale}/${getDashboardViewPath(view)}`),
+        lastModified: new Date(),
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      })),
       {
         url: toAbsoluteUrl(`/${locale}/privacy`),
         lastModified: new Date(),

@@ -1,12 +1,6 @@
 package security
 
 import (
-	"bytes"
-	"crypto/hmac"
-	"crypto/sha256"
-	"crypto/subtle"
-	"encoding/base64"
-	"encoding/json"
 	"net"
 	"net/http"
 	"net/netip"
@@ -14,93 +8,6 @@ import (
 	"sync"
 	"time"
 )
-
-// UnlockPayload is the signed cookie payload.
-type UnlockPayload struct {
-	SessionID  string `json:"sessionId"`
-	Locale     string `json:"locale"`
-	UnlockedAt int64  `json:"unlockedAt"`
-}
-
-func toBase64URL(input []byte) string {
-	return base64.RawURLEncoding.EncodeToString(input)
-}
-
-func signPayload(payload, secret string) string {
-	mac := hmac.New(sha256.New, []byte(secret))
-	mac.Write([]byte(payload))
-	return toBase64URL(mac.Sum(nil))
-}
-
-// marshalPayload renders the payload in the exact byte form of the reference's
-// JSON.stringify (src/lib/security/unlock-cookie.ts): no HTML escaping of
-// '<', '>' or '&', keys in struct order, no trailing newline. Byte parity
-// keeps a Go-minted cookie identical to a Node-minted one for the same input.
-func marshalPayload(payload UnlockPayload) []byte {
-	var buf bytes.Buffer
-	enc := json.NewEncoder(&buf)
-	enc.SetEscapeHTML(false)
-	if err := enc.Encode(payload); err != nil {
-		return nil
-	}
-	return bytes.TrimRight(buf.Bytes(), "\n")
-}
-
-// CreateUnlockCookieValue builds the `payload.signature` cookie value.
-func CreateUnlockCookieValue(payload UnlockPayload, secret string) string {
-	encoded := marshalPayload(payload)
-	if encoded == nil {
-		return ""
-	}
-	enc := toBase64URL(encoded)
-	return enc + "." + signPayload(enc, secret)
-}
-
-// VerifyUnlockCookieValue validates and decodes a cookie value.
-//
-// Validation semantics mirror verifyUnlockCookieValue exactly (Phase 12.5f,
-// resolving the former mismatch explicitly): the HMAC comparison is the
-// security gate; afterwards each field is checked for PRESENCE and JSON TYPE
-// only — an empty sessionId/locale string and an unlockedAt of 0 are accepted
-// precisely because the reference's `typeof` checks accept them. A missing
-// key, null, or wrong JSON type is rejected, like the reference.
-func VerifyUnlockCookieValue(value, secret string) *UnlockPayload {
-	// Split on "." and use only the first two segments, mirroring the
-	// reference's destructuring of value.split(".") — trailing segments are
-	// ignored by both stacks (golden vector "extra-segments-ignored").
-	parts := strings.Split(value, ".")
-	if len(parts) < 2 || parts[0] == "" || parts[1] == "" {
-		return nil
-	}
-	expected := signPayload(parts[0], secret)
-	a := []byte(parts[1])
-	b := []byte(expected)
-	if len(a) != len(b) || subtle.ConstantTimeCompare(a, b) != 1 {
-		return nil
-	}
-	raw, err := base64.RawURLEncoding.DecodeString(parts[0])
-	if err != nil {
-		return nil
-	}
-	// Pointer fields distinguish "absent/null" from "present zero value",
-	// matching the reference's typeof guards.
-	var decoded struct {
-		SessionID  *string  `json:"sessionId"`
-		Locale     *string  `json:"locale"`
-		UnlockedAt *float64 `json:"unlockedAt"`
-	}
-	if err := json.Unmarshal(raw, &decoded); err != nil {
-		return nil
-	}
-	if decoded.SessionID == nil || decoded.Locale == nil || decoded.UnlockedAt == nil {
-		return nil
-	}
-	return &UnlockPayload{
-		SessionID:  *decoded.SessionID,
-		Locale:     *decoded.Locale,
-		UnlockedAt: int64(*decoded.UnlockedAt),
-	}
-}
 
 // Rate limiter (in-memory), ported from src/lib/security/rate-limit.ts and
 // generalized behind a pluggable store so every abuse-prone endpoint (contact,

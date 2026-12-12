@@ -68,7 +68,7 @@ start_fixtures() { # start_fixtures [extra drillserver args...]
 start_server() { # start_server <db> [extra env...]
   [ -n "${SRV_PID:-}" ] && kill "$SRV_PID" 2>/dev/null && wait "$SRV_PID" 2>/dev/null
   env GOTH_PORT=$PORT GOTH_DB_PATH="$1" GOTH_ENV=development \
-      UNLOCK_COOKIE_SECRET=drill-unlock-secret CRON_SECRET=$SECRET \
+      CRON_SECRET=$SECRET \
       NEXT_PING_URL=http://127.0.0.1:1/api/ping \
       GOTH_HN_BASE_URL="http://$DRILL_ADDR" \
       GOTH_GITHUB_BASE_URL="http://$DRILL_ADDR" \
@@ -80,15 +80,14 @@ start_server() { # start_server <db> [extra env...]
   for _ in $(seq 1 50); do curl -sf "$BASE/api/ping" > /dev/null 2>&1 && break; sleep 0.1; done
 }
 
-COOKIE=$(UNLOCK_COOKIE_SECRET=drill-unlock-secret go run ./test/mintcookie)
-
 say "A. standalone boot (fresh DB, Next.js loopback denied)"
 start_fixtures
 start_server "$WORK/a.db"
 check "/fi 200" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/fi")"
 check "/api/ping stack=go" '{"stack":"go","ms":0}' "$(curl -s "$BASE/api/ping")"
 check "next probe returns null (no crash)" '{"stack":"next","ms":null}' "$(curl -s "$BASE/api/ping?target=next")"
-check "dashboard 303 without cookie" 303 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/fi/dashboard")"
+check "dashboard open without cookie" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/fi/dashboard")"
+check "old dashboard blog link redirects" 308 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/fi/dashboard?view=blog")"
 check "sitemap healthy" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/sitemap.xml")"
 check "blog healthy" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/en/blog")"
 
@@ -161,11 +160,11 @@ check "cached series non-empty after restart" '"date"' "$(curl -s "$BASE/api/ai-
 
 say "F. dashboard empty/cached states + routes healthy"
 start_server "$WORK/empty.db" # fresh empty DB
-EMPTY_HTML=$(curl -s --cookie "karot_unlock=$COOKIE" "$BASE/fi/dashboard?view=ai-pulse")
-check "empty-DB ai-pulse view 200" 200 "$(curl -s -o /dev/null -w '%{http_code}' --cookie "karot_unlock=$COOKIE" "$BASE/fi/dashboard?view=ai-pulse")"
+EMPTY_HTML=$(curl -s "$BASE/fi/dashboard?view=ai-pulse")
+check "empty-DB ai-pulse view 200" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/fi/dashboard?view=ai-pulse")"
 check "empty-DB shows fi empty-state label" 'Trendidataa ei ole' "$(echo "$EMPTY_HTML" | grep -o 'Trendidataa ei ole' | head -1)"
 start_server "$WORK/a.db" # populated DB
-CACHED_HTML=$(curl -s --cookie "karot_unlock=$COOKIE" "$BASE/fi/dashboard?view=ai-pulse")
+CACHED_HTML=$(curl -s "$BASE/fi/dashboard?view=ai-pulse")
 check "cached ai-pulse shows drill trend" 'Drill story one' "$(echo "$CACHED_HTML" | grep -o 'Drill story one' | head -1)"
 check "cached ai-pulse shows drill repo" 'meta-llama/llama3' "$(echo "$CACHED_HTML" | grep -o 'meta-llama/llama3' | head -1)"
 check "home still healthy" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/fi")"

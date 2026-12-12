@@ -1,6 +1,29 @@
 {
   "releases": [
     {
+      "version": "v2.3",
+      "date": "2026-12-12",
+      "title": "Dashboard open to everyone",
+      "changes": [
+        {
+          "type": "changed",
+          "text": "The dashboard is now open to everyone and linked from the top menu. There is no need to get past the AI bouncer any more, and search engines can index the dashboard views."
+        },
+        {
+          "type": "changed",
+          "text": "The AI bouncer can still be beaten: once the trust meter fills up, the prize is a congratulation."
+        },
+        {
+          "type": "removed",
+          "text": "Removed the karot_unlock cookie, the return overlay and the secret passcode reveal."
+        },
+        {
+          "type": "removed",
+          "text": "Removed the dashboard's own blog reader. The Blog menu item and old dashboard blog links lead to the standalone blog."
+        }
+      ]
+    },
+    {
       "version": "v2.2",
       "date": "2026-12-12",
       "title": "Language model leaderboard & ChoreQuest",

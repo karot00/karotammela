@@ -66,7 +66,6 @@ Configure required values in `.env.local` for local runtime:
 - `AI_MODEL`
 - `TURSO_DATABASE_URL`
 - `TURSO_AUTH_TOKEN`
-- `UNLOCK_COOKIE_SECRET`
 - `APP_URL`
 - `RESEND_API_KEY`
 - `CONTACT_FROM_EMAIL`

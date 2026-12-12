@@ -1,5 +1,4 @@
 import { use } from "react";
-import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -13,8 +12,6 @@ import {
   getLocalizedAlternates,
 } from "@/lib/seo";
 import { toAbsoluteUrl } from "@/lib/site-url";
-import { getAccessCode } from "@/lib/ai/sentinel";
-import { verifyUnlockCookieValue } from "@/lib/security/unlock-cookie";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -54,12 +51,6 @@ export default function LocaleHomePage({ params }: Props) {
   setRequestLocale(locale);
 
   const t = useTranslations("home");
-  const cookieStore = use(cookies());
-  const unlockCookie = cookieStore.get("karot_unlock")?.value;
-  const secret = process.env.UNLOCK_COOKIE_SECRET;
-  const hasUnlockedBefore = Boolean(
-    unlockCookie && secret && verifyUnlockCookieValue(unlockCookie, secret),
-  );
 
   return (
     <main className="flex flex-1 px-6 py-10 sm:py-16">
@@ -82,21 +73,8 @@ export default function LocaleHomePage({ params }: Props) {
           resetLabel={t("sentinel.resetLabel")}
           initialMessage={t("sentinel.initialMessage")}
           unlockedLabel={t("sentinel.unlockedLabel")}
-          unlockedCta={t("sentinel.unlockedCta")}
           pendingLabel={t("sentinel.pendingLabel")}
           errorLabel={t("sentinel.errorLabel")}
-          hasUnlockedBefore={hasUnlockedBefore}
-          returnOverlayTitle={t("sentinel.returnOverlayTitle")}
-          returnOverlayBody={t("sentinel.returnOverlayBody")}
-          playAgainLabel={t("sentinel.playAgainLabel")}
-          goDashboardLabel={t("sentinel.goDashboardLabel")}
-          bypassInstructions={t("sentinel.bypassInstructions")}
-          revealPasscodeLabel={t("sentinel.revealPasscodeLabel")}
-          passcodeLabel={t("sentinel.passcodeLabel")}
-          copyPasscodeLabel={t("sentinel.copyPasscodeLabel")}
-          copiedPasscodeLabel={t("sentinel.copiedPasscodeLabel")}
-          directUnlockMessage={t("sentinel.directUnlockMessage")}
-          accessCode={getAccessCode()}
         />
         <div className="flex justify-center">
           <ShareButton
