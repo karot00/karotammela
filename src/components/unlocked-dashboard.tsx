@@ -145,6 +145,8 @@ type DashboardCopy = {
   projectLeviNowDescription: string;
   projectKanavoiTitle: string;
   projectKanavoiDescription: string;
+  projectChoreQuestTitle: string;
+  projectChoreQuestDescription: string;
   projectProsessistudioTitle: string;
   projectProsessistudioDescription: string;
   projectSkibusRallyTitle: string;
@@ -230,20 +232,20 @@ type DashboardView =
   | "ai-pulse";
 type ThemeMode = "dark" | "light";
 
+// rank sets a place's number: a tie repeats it and the next place skips
+// ahead (1, 1, 3). The list counts on from the last rank.
 const MODEL_LEADERBOARD: ReadonlyArray<{
   name: string;
+  rank?: number;
   noteKey?: "leaderboardMainNote" | "leaderboardLocalNote";
 }> = [
   { name: "Opus 5.5", noteKey: "leaderboardMainNote" },
+  { name: "Gemini 4 Neon", rank: 1 },
+  { name: "Gemini 4 Carbon", rank: 3 },
+  { name: "GPT 6.3 Astra" },
+  { name: "Qwen4-35B-A3B", noteKey: "leaderboardLocalNote" },
   { name: "Sonnet 5.5" },
-  { name: "Gemini 4 Argon" },
-  { name: "GPT 6 Sol" },
-  { name: "Qwen 3.8 27B", noteKey: "leaderboardLocalNote" },
-  { name: "Sonnet 5" },
-  { name: "GPT 5.6" },
-  { name: "Qwen 3.7 Plus/Max" },
-  { name: "Hy3" },
-  { name: "Gemini 3.1 Flash Lite" },
+  { name: "Qwen 3.8 27B" },
 ];
 
 function formatDate(value: string, locale: string) {
@@ -367,7 +369,7 @@ function OverviewView({
               </p>
               <ol className="mt-3 list-decimal space-y-1 pl-6 text-sm text-foreground marker:text-muted-foreground">
                 {MODEL_LEADERBOARD.map((model) => (
-                  <li key={model.name}>
+                  <li key={model.name} value={model.rank}>
                     {model.name}
                     {model.noteKey ? (
                       <span className="text-muted-foreground">
@@ -584,6 +586,11 @@ function ProjectsView({ copy }: { copy: DashboardCopy }) {
   ];
 
   const showcaseProjects = [
+    {
+      title: copy.projectChoreQuestTitle,
+      description: copy.projectChoreQuestDescription,
+      href: "https://chorequest.staffbite.fi",
+    },
     {
       title: copy.projectProsessistudioTitle,
       description: copy.projectProsessistudioDescription,

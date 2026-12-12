@@ -266,6 +266,8 @@ export default async function DashboardPage({
         projectLeviNowDescription: t("projectLeviNowDescription"),
         projectKanavoiTitle: t("projectKanavoiTitle"),
         projectKanavoiDescription: t("projectKanavoiDescription"),
+        projectChoreQuestTitle: t("projectChoreQuestTitle"),
+        projectChoreQuestDescription: t("projectChoreQuestDescription"),
         projectProsessistudioTitle: t("projectProsessistudioTitle"),
         projectProsessistudioDescription: t("projectProsessistudioDescription"),
         projectSkibusRallyTitle: t("projectSkibusRallyTitle"),

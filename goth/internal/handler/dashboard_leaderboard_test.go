@@ -35,16 +35,13 @@ func TestDashboardModelLeaderboard(t *testing.T) {
 	last := -1
 	for _, want := range []string{
 		"Kielimallien leaderboardini",
-		"<li>Opus 5.5<span class=\"text-muted-foreground\"> – selkeä ykkönen ja pääkielimallini</span></li>",
+		"<li>Opus 5.5<span class=\"text-muted-foreground\"> – pääkielimallini</span></li>",
+		"<li value=\"1\">Gemini 4 Neon</li>",
+		"<li value=\"3\">Gemini 4 Carbon</li>",
+		"<li>GPT 6.3 Astra</li>",
+		"<li>Qwen4-35B-A3B<span class=\"text-muted-foreground\"> – paras paikallinen malli</span></li>",
 		"<li>Sonnet 5.5</li>",
-		"<li>Gemini 4 Argon</li>",
-		"<li>GPT 6 Sol</li>",
-		"<li>Qwen 3.8 27B<span class=\"text-muted-foreground\"> – paras paikallinen malli</span></li>",
-		"<li>Sonnet 5</li>",
-		"<li>GPT 5.6</li>",
-		"<li>Qwen 3.7 Plus/Max</li>",
-		"<li>Hy3</li>",
-		"<li>Gemini 3.1 Flash Lite</li>",
+		"<li>Qwen 3.8 27B</li>",
 	} {
 		i := strings.Index(out, want)
 		if i < 0 {
@@ -55,7 +52,7 @@ func TestDashboardModelLeaderboard(t *testing.T) {
 		}
 		last = i
 	}
-	for _, gone := range []string{"H1 / 2026", "H2 / 2026", "Opus 4.7", "Koodaukseen:"} {
+	for _, gone := range []string{"H1 / 2026", "H2 / 2026", "Opus 4.7", "Koodaukseen:", "Gemini 4 Argon", "GPT 6 Sol", "selkeä ykkönen", "GPT 5.6", "Qwen 3.7", "Hy3", "Flash Lite", "<li>Sonnet 5</li>"} {
 		if strings.Contains(out, gone) {
 			t.Errorf("output still contains %q", gone)
 		}

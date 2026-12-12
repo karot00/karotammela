@@ -87,7 +87,7 @@
           <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{{.LeaderboardTitle}}</p>
           <ol class="mt-3 list-decimal space-y-1 pl-6 text-sm text-foreground marker:text-muted-foreground">
             {{range .ModelLeaderboard}}
-            <li>{{.Name}}{{with .Note}}<span class="text-muted-foreground"> – {{.}}</span>{{end}}</li>
+            <li{{with .Rank}} value="{{.}}"{{end}}>{{.Name}}{{with .Note}}<span class="text-muted-foreground"> – {{.}}</span>{{end}}</li>
             {{end}}
           </ol>
         </div>

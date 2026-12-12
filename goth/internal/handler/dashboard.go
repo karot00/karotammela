@@ -117,17 +117,16 @@ func (h *Handlers) Dashboard(w http.ResponseWriter, r *http.Request) {
 	data["AboutTitle"] = tr("dashboard.aboutTitle")
 	data["AboutBody"] = tr("dashboard.aboutBody")
 	data["LeaderboardTitle"] = tr("dashboard.leaderboardTitle")
+	// Rank sets a place's number: a tie repeats it and the next place skips
+	// ahead (1, 1, 3). The list counts on from the last Rank.
 	data["ModelLeaderboard"] = []map[string]string{
 		{"Name": "Opus 5.5", "Note": tr("dashboard.leaderboardMainNote")},
+		{"Name": "Gemini 4 Neon", "Rank": "1"},
+		{"Name": "Gemini 4 Carbon", "Rank": "3"},
+		{"Name": "GPT 6.3 Astra"},
+		{"Name": "Qwen4-35B-A3B", "Note": tr("dashboard.leaderboardLocalNote")},
 		{"Name": "Sonnet 5.5"},
-		{"Name": "Gemini 4 Argon"},
-		{"Name": "GPT 6 Sol"},
-		{"Name": "Qwen 3.8 27B", "Note": tr("dashboard.leaderboardLocalNote")},
-		{"Name": "Sonnet 5"},
-		{"Name": "GPT 5.6"},
-		{"Name": "Qwen 3.7 Plus/Max"},
-		{"Name": "Hy3"},
-		{"Name": "Gemini 3.1 Flash Lite"},
+		{"Name": "Qwen 3.8 27B"},
 	}
 
 	// Projects, grouped like the Next.js ProjectsView: production first, then
@@ -147,6 +146,7 @@ func (h *Handlers) Dashboard(w http.ResponseWriter, r *http.Request) {
 		projectCard(tr("dashboard.projectFourTitle"), tr("dashboard.projectFourDescription"), "", githubURL, ghLabel),
 	}
 	data["ProjectsShowcase"] = []map[string]any{
+		projectCard(tr("dashboard.projectChoreQuestTitle"), tr("dashboard.projectChoreQuestDescription"), "https://chorequest.staffbite.fi", "", ghLabel),
 		projectCard(tr("dashboard.projectProsessistudioTitle"), tr("dashboard.projectProsessistudioDescription"), "", "", ghLabel),
 		projectCard(tr("dashboard.projectSkibusRallyTitle"), tr("dashboard.projectSkibusRallyDescription"), "https://game.levifinland.fi", "", ghLabel),
 	}

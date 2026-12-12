@@ -1,6 +1,25 @@
 {
   "releases": [
     {
+      "version": "v2.2",
+      "date": "2026-12-12",
+      "title": "Kielimallien leaderboard ja ChoreQuest",
+      "changes": [
+        {
+          "type": "added",
+          "text": "Projekteihin lisätty ChoreQuest (beta), perheen kotityösovellus, jossa hyväksytyt tehtävät vievät lapsen sankaria eteenpäin lautapelimäisellä retkellä."
+        },
+        {
+          "type": "changed",
+          "text": "Kielimallien leaderboard päivitetty: Gemini 4 Neon jakaa ykkössijan Opus 5.5:n kanssa, ja uusina listalla ovat Gemini 4 Carbon, GPT 6.3 Astra sekä paras paikallinen malli Qwen4-35B-A3B."
+        },
+        {
+          "type": "removed",
+          "text": "Leaderboardilta poistettu Gemini 4 Argon, GPT 6 Sol, Sonnet 5, GPT 5.6, Qwen 3.7 Plus/Max, Hy3 ja Gemini 3.1 Flash Lite."
+        }
+      ]
+    },
+    {
       "version": "v2.1",
       "date": "2026-08-19",
       "title": "VIP-portaali ja itse ylläpidetty stack",

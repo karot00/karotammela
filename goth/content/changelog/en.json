@@ -1,6 +1,25 @@
 {
   "releases": [
     {
+      "version": "v2.2",
+      "date": "2026-12-12",
+      "title": "Language model leaderboard & ChoreQuest",
+      "changes": [
+        {
+          "type": "added",
+          "text": "Added ChoreQuest (beta) to projects: a family chore app where approved chores move the child's hero along a board-game journey."
+        },
+        {
+          "type": "changed",
+          "text": "Updated the language model leaderboard: Gemini 4 Neon shares first place with Opus 5.5, and Gemini 4 Carbon, GPT 6.3 Astra and the top local model Qwen4-35B-A3B are new on the list."
+        },
+        {
+          "type": "removed",
+          "text": "Removed Gemini 4 Argon, GPT 6 Sol, Sonnet 5, GPT 5.6, Qwen 3.7 Plus/Max, Hy3 and Gemini 3.1 Flash Lite from the leaderboard."
+        }
+      ]
+    },
+    {
       "version": "v2.1",
       "date": "2026-08-19",
       "title": "VIP portal build & self-hosted stack details",
