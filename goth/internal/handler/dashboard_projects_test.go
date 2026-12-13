@@ -32,7 +32,7 @@ func TestDashboardProjects(t *testing.T) {
 	for _, want := range []string{
 		"Chalet Nulkan suoravaraussivusto",
 		"Levin Hiihtogreenin vuokramökkisivusto",
-		"Levi Now (map.levifinland.fi)",
+		"Levin kartta (map.levifinland.fi)",
 		"UTM-linkkityökalu markkinointitiimeille",
 		"BPMN-prosessityökalu työpajoihin",
 		"Skibus Rally",

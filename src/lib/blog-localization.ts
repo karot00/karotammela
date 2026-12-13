@@ -2,8 +2,10 @@ import type { BlogLocale } from "@/lib/blog";
 
 const translatedSlugs: Record<BlogLocale, Record<string, string>> = {
   en: {
+    "levi-map-from-pdf-timetable-to-live-map":
+      "levi-map-pdf-aikataulusta-live-karttaan",
+    "chatgpt-recommends-our-cabin-first-case-experiencelevi": "chatgpt-suosittelee-mokkia-ykkosena-case-experiencelevi",
     "how-ai-unlocked-my-coding": "tekoaly-avasi-koodaukseni-lukot",
-    "vibe-coding-vs-production-ready": "vibe-coding-vs-tuotantovalmis",
     "mcp-bridging-the-knowledge-gap":
       "mcp-bridgin-the-knowledge-gap",
     "whatsapp-chaos-to-automated-process-levi-golf":
@@ -18,8 +20,10 @@ const translatedSlugs: Record<BlogLocale, Record<string, string>> = {
       "agenttinen-shoppailu-ja-tekoalyn-nettiselaus",
   },
   fi: {
+    "levi-map-pdf-aikataulusta-live-karttaan":
+      "levi-map-from-pdf-timetable-to-live-map",
+    "chatgpt-suosittelee-mokkia-ykkosena-case-experiencelevi": "chatgpt-recommends-our-cabin-first-case-experiencelevi",
     "tekoaly-avasi-koodaukseni-lukot": "how-ai-unlocked-my-coding",
-    "vibe-coding-vs-tuotantovalmis": "vibe-coding-vs-production-ready",
     "mcp-bridgin-the-knowledge-gap":
       "mcp-bridging-the-knowledge-gap",
     "whatsapp-kaoottisuudesta-automatisoituun-prosessiin-levi-golf":

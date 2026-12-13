@@ -91,16 +91,17 @@ func translatedBlogSlug(currentLocale, targetLocale, slug string) string {
 	}
 
 	pairs := map[string]string{
-		"how-ai-unlocked-my-coding":                     "tekoaly-avasi-koodaukseni-lukot",
-		"vibe-coding-vs-production-ready":               "vibe-coding-vs-tuotantovalmis",
-		"mcp-bridging-the-knowledge-gap":                "mcp-bridgin-the-knowledge-gap",
-		"whatsapp-chaos-to-automated-process-levi-golf": "whatsapp-kaoottisuudesta-automatisoituun-prosessiin-levi-golf",
-		"agentic-ai-era-blogs-in-mdx":                   "agenttisen-tekoalyn-aikakausi-blogit-markdownilla",
-		"modern-ai-era-blog-in-md-or-mdx":               "moderni-seo-blogi-markdown-vai-mdx",
-		"go-htmx-vs-nextjs-hetzner":                     "go-htmx-nextjs-vertailu-hetzner",
-		"how-i-moved-wordpress-site-to-next-js":         "miten-siirsin-wordpress-sivuston-next-js-teknologiaan",
-		"home-ai-lab-qwen-3-8-27b":                      "kotilabra-ja-qwen-3-8-27b",
-		"agentic-shopping-and-ai-web-browsing":          "agenttinen-shoppailu-ja-tekoalyn-nettiselaus",
+		"levi-map-from-pdf-timetable-to-live-map":                "levi-map-pdf-aikataulusta-live-karttaan",
+		"chatgpt-recommends-our-cabin-first-case-experiencelevi": "chatgpt-suosittelee-mokkia-ykkosena-case-experiencelevi",
+		"how-ai-unlocked-my-coding":                              "tekoaly-avasi-koodaukseni-lukot",
+		"mcp-bridging-the-knowledge-gap":                         "mcp-bridgin-the-knowledge-gap",
+		"whatsapp-chaos-to-automated-process-levi-golf":          "whatsapp-kaoottisuudesta-automatisoituun-prosessiin-levi-golf",
+		"agentic-ai-era-blogs-in-mdx":                            "agenttisen-tekoalyn-aikakausi-blogit-markdownilla",
+		"modern-ai-era-blog-in-md-or-mdx":                        "moderni-seo-blogi-markdown-vai-mdx",
+		"go-htmx-vs-nextjs-hetzner":                              "go-htmx-nextjs-vertailu-hetzner",
+		"how-i-moved-wordpress-site-to-next-js":                  "miten-siirsin-wordpress-sivuston-next-js-teknologiaan",
+		"home-ai-lab-qwen-3-8-27b":                               "kotilabra-ja-qwen-3-8-27b",
+		"agentic-shopping-and-ai-web-browsing":                   "agenttinen-shoppailu-ja-tekoalyn-nettiselaus",
 	}
 	if currentLocale == "fi" {
 		for english, finnish := range pairs {
