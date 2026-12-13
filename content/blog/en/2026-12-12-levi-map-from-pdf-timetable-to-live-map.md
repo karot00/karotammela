@@ -97,7 +97,7 @@ Most recently, I wired up real weather and aurora conditions without breaking th
 
 ### 6. Built for both humans and AI agents
 
-Following the same playbook as on the [Chalet Nulkka website](https://experiencelevi.fi), the Go binary publishes parallel machine-readable surfaces from the exact same timetable and place data:
+Following the same playbook from my [Chalet Nulkka GEO case study](/en/blog/chatgpt-recommends-our-cabin-first-case-experiencelevi), the Go binary publishes parallel machine-readable surfaces from the exact same timetable and place data:
 
 | Surface | Example | Audience |
 |---|---|---|

@@ -97,7 +97,7 @@ Viimeisimpänä lisäsin kartalle taivaskerroksen (`SkyOverlay`), joka seuraa oi
 
 ### 6. Tehty sekä ihmisille että tekoälyagenteille
 
-Jatkoin tässä samaa linjaa kuin [Chalet Nulkan sivustolla](https://experiencelevi.fi). Kartta itsessään on interaktiivinen WebGL-sovellus, mutta hakukoneet ja kielimallit eivät klikkaile karttamerkkejä. Siksi sama Go-binääri julkaisee samat aikataulu- ja paikkatiedot myös näissä muodoissa:
+Jatkoin tässä samaa linjaa, josta kerroin aiemmin [Chalet Nulkan sivustoa käsittelevässä kirjoituksessa](/fi/blog/chatgpt-suosittelee-mokkia-ykkosena-case-experiencelevi). Kartta itsessään on interaktiivinen WebGL-sovellus, mutta hakukoneet ja kielimallit eivät klikkaile karttamerkkejä. Siksi sama Go-binääri julkaisee samat aikataulu- ja paikkatiedot myös näissä muodoissa:
 
 | Muoto | Esimerkki | Kenelle |
 |---|---|---|
